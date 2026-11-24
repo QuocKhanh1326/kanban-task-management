@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "804163475028",
+    "project_id": "task-management-kanban-bc536",
+    "storage_bucket": "task-management-kanban-bc536.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:804163475028:android:86e6e0ec36801319dabfc1",
+        "android_client_info": {
+          "package_name": "com.example.taks_management_kanban"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAcJaVeh0bKdihx5_-oczZ571Be2f3s-wY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

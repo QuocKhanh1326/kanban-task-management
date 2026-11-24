@@ -1,0 +1,4 @@
+/invite/* /index.html 200
+/board/* /index.html 200
+/login-callback /index.html 200
+/login-callback/* /index.html 200

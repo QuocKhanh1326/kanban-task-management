@@ -1,0 +1,5 @@
+# Gateway không kiểm tra JWT; handler bắt buộc xác thực header nội bộ trước khi đọc token.
+# Giá trị bí mật nằm trong Edge Secrets và Vault, không được đặt trong tệp này.
+[functions.send-push-notification]
+verify_jwt = false
+entrypoint = "./functions/send-push-notification/index.ts"

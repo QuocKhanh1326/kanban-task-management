@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.example.taks_management_kanban",
+      "sha256_cert_fingerprints": [
+        "2C:AF:40:56:8B:DF:DE:28:FB:EB:73:4B:A7:6C:C9:54:A2:32:49:51:83:AF:C9:F6:3B:B4:A2:BF:4B:E2:F4:ED"
+      ]
+    }
+  }
+]
