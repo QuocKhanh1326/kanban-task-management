@@ -119,7 +119,6 @@ class BoardDetailHeader extends StatelessWidget implements PreferredSizeWidget {
                                       color: AppTheme.onColor(headerColor)
                                           .withValues(alpha: .24),
                                     ),
-                                    clipBehavior: Clip.antiAlias,
                                     child: Builder(
                                       builder: (context) {
                                         final member = members[mIdx];
@@ -143,13 +142,16 @@ class BoardDetailHeader extends StatelessWidget implements PreferredSizeWidget {
                                         if (avatar == null || avatar.isEmpty) {
                                           return fallback;
                                         }
-                                        return Image(
-                                          image: AccountImageProvider.of(
-                                            context,
-                                            avatar,
+                                        return ClipOval(
+                                          child: Image(
+                                            image: AccountImageProvider.of(
+                                              context,
+                                              avatar,
+                                            ),
+                                            fit: BoxFit.cover,
+                                            gaplessPlayback: true,
+                                            errorBuilder: (_, _, _) => fallback,
                                           ),
-                                          fit: BoxFit.cover,
-                                          errorBuilder: (_, _, _) => fallback,
                                         );
                                       },
                                     ),
