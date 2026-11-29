@@ -311,7 +311,9 @@ class BoardRemoteDataSourceImpl implements BoardRemoteDataSource {
         .select(
           'id, board_id, user_id, role, joined_at, profiles(email, full_name, avatar_url)',
         )
-        .eq('board_id', boardId);
+        .eq('board_id', boardId)
+        .order('joined_at', ascending: true)
+        .order('id', ascending: true);
 
     return (response as List<dynamic>)
         .map((json) => BoardMemberModel.fromMap(json as Map<String, dynamic>))

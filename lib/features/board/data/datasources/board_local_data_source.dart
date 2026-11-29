@@ -318,7 +318,7 @@ class BoardLocalDataSourceImpl implements BoardLocalDataSource {
       WHERE bm.board_id = ?
         AND NOT EXISTS (SELECT 1 FROM local_sync_metadata m
           WHERE m.entity_key = 'revoked_board:' || bm.board_id)
-      ORDER BY bm.joined_at ASC;
+      ORDER BY bm.joined_at ASC, bm.id ASC;
     ''',
       [boardId],
     );
