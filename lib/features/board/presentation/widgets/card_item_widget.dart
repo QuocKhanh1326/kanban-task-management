@@ -462,18 +462,20 @@ class CardItemWidget extends StatelessWidget {
         ),
         color: Theme.of(context).colorScheme.surfaceContainerHigh,
       ),
-      clipBehavior: Clip.antiAlias,
       child: avatar.isNotEmpty
-          ? Image(
-              image: AccountImageProvider.of(context, avatar),
-              fit: BoxFit.cover,
-              errorBuilder: (_, _, _) => Center(
-                child: Text(
-                  initial.isNotEmpty ? initial : '?',
-                  style: TextStyle(
-                    fontSize: 9,
-                    fontWeight: FontWeight.w700,
-                    color: Theme.of(context).colorScheme.onSurface,
+          ? ClipOval(
+              child: Image(
+                image: AccountImageProvider.of(context, avatar),
+                fit: BoxFit.cover,
+                gaplessPlayback: true,
+                errorBuilder: (_, _, _) => Center(
+                  child: Text(
+                    initial.isNotEmpty ? initial : '?',
+                    style: TextStyle(
+                      fontSize: 9,
+                      fontWeight: FontWeight.w700,
+                      color: Theme.of(context).colorScheme.onSurface,
+                    ),
                   ),
                 ),
               ),
