@@ -24,7 +24,6 @@ import '../widgets/board_detail_header.dart';
 import '../widgets/kanban_board_canvas.dart';
 import '../widgets/board_members_sheet.dart';
 
-// Màn hình Chi tiết Bảng Kanban hiển thị danh sách cột trạng thái cuộn ngang
 class BoardDetailScreen extends StatelessWidget {
   final Board board;
   final BoardMemberRepository memberRepository;
@@ -241,27 +240,20 @@ class _BoardDetailViewState extends State<_BoardDetailView> {
     }
   }
 
-  /// Tính toán bảng màu hiển thị theo phong cách Trello:
-  /// - Header: Tone sẫm, đậm, sang trọng, độ tương phản cao với chữ/icon trắng
-  /// - Body: Dải gradient màu sắc tươi và rực rỡ tràn toàn màn hình
   ({Color headerColor, Color bodyTopColor, Color bodyBottomColor})
   _computeBoardThemeColors(Color baseColor) {
     final hsl = HSLColor.fromColor(baseColor);
 
-    // Header sẫm màu vừa phải (độ sáng 0.20 - 0.35) tạo sự hài hòa, dịu mắt
     final headerColor = hsl
         .withLightness((hsl.lightness * 0.54).clamp(0.20, 0.35))
         .withSaturation((hsl.saturation * 0.98).clamp(0.0, 1.0))
         .toColor();
 
-    // Body gradient: Tràn ngập màu chủ đạo của bảng
-    // Đỉnh body: màu đậm vừa phải
     final bodyTopColor = hsl
         .withLightness((hsl.lightness * 0.85).clamp(0.38, 0.55))
         .withSaturation((hsl.saturation * 1.05).clamp(0.0, 1.0))
         .toColor();
 
-    // Đáy body: chuyển nhẹ sang tông sáng và tươi hơn
     final bodyBottomColor = hsl
         .withLightness((hsl.lightness * 1.15).clamp(0.50, 0.72))
         .withHue((hsl.hue + 12) % 360)
@@ -360,7 +352,6 @@ class _BoardDetailViewState extends State<_BoardDetailView> {
   }
 }
 
-// Hộp thoại tạo cột mới với vòng đời State riêng biệt (chống lỗi dispose controller sớm)
 class _AddColumnDialog extends StatefulWidget {
   final ValueChanged<String> onSubmitted;
 

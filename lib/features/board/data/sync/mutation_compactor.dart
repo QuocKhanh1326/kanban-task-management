@@ -8,7 +8,6 @@ import '../../../../core/services/uuid_service.dart';
 import 'mutation_types.dart';
 import 'pending_mutation_model.dart';
 
-/// Gộp ý định Kanban chưa gửi trong cùng giao dịch với dữ liệu cục bộ.
 abstract final class MutationCompactor {
   static Future<void> enqueue(
     DatabaseExecutor db, {
@@ -44,14 +43,12 @@ abstract final class MutationCompactor {
         MutationType.assignUser,
         MutationType.unassignUser,
       ].contains(type)) {
-        // Ý định cuối cùng trên cùng một quan hệ thay thế lệnh chưa gửi hoặc đã lỗi.
         await txn.delete(
           AppDatabase.tablePendingMutations,
           where: "entity_id = ? AND status IN ('pending', 'failed')",
           whereArgs: [entityId],
         );
       }
-      // Truy vấn các bản ghi đang ở trạng thái 'pending' của cùng entity_id
       final existingRows = await txn.query(
         AppDatabase.tablePendingMutations,
         where: "entity_id = ? AND status IN ('pending', 'failed')",
@@ -71,8 +68,6 @@ abstract final class MutationCompactor {
             orElse: () => null,
           );
 
-      // Kịch bản 4: Tạo mới rồi xóa ngay khi vẫn offline (create pending -> delete)
-      // Xóa sạch toàn bộ bản ghi pending của entityId, không chèn lệnh delete
       if (type.isDelete &&
           pendingCreate != null &&
           pendingCreate.retryCount == 0) {
@@ -84,8 +79,6 @@ abstract final class MutationCompactor {
         return;
       }
 
-      // Kịch bản 5: Xóa thực thể đã có trên server (delete khi không có create pending)
-      // Xóa toàn bộ các mutation pending cũ (update, move) và chèn duy nhất 1 dòng delete
       if (type.isDelete && pendingCreate == null) {
         await txn.delete(
           AppDatabase.tablePendingMutations,
@@ -108,8 +101,6 @@ abstract final class MutationCompactor {
         return;
       }
 
-      // Kịch bản 3: Tạo mới rồi cập nhật hoặc di chuyển khi vẫn offline (create pending -> update/move)
-      // Cập nhật trực tiếp các trường mới vào payload của chính dòng create pending
       if ((type.isUpdate || type.isMove) &&
           pendingCreate != null &&
           pendingCreate.retryCount == 0) {
@@ -135,8 +126,6 @@ abstract final class MutationCompactor {
         return;
       }
 
-      // Kịch bản 1: Kéo thả vị trí liên tiếp (move -> move)
-      // Nếu đã có mutation pending cùng loại move, ghi đè payload mới nhất và cập nhật thời gian
       if (type.isMove) {
         final pendingMove = existingPending
             .cast<PendingMutationModel?>()
@@ -169,8 +158,6 @@ abstract final class MutationCompactor {
         }
       }
 
-      // Kịch bản 2: Cập nhật thuộc tính liên tiếp (update -> update)
-      // Nếu đã có mutation pending cùng loại update, hợp nhất payload JSON và cập nhật thời gian
       if (type.isUpdate) {
         final pendingUpdate = existingPending
             .cast<PendingMutationModel?>()
@@ -203,7 +190,6 @@ abstract final class MutationCompactor {
         }
       }
 
-      // Trường hợp mặc định: Thêm bản ghi đột biến mới vào hàng đợi
       final newMutation = PendingMutationModel(
         id: UuidService.generate(),
         entityId: entityId,

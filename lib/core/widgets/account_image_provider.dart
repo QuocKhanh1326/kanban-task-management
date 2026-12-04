@@ -8,7 +8,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../services/account_image_cache.dart';
 
-/// Cùng đường hiển thị cho ảnh bìa/avatar, dùng tệp của đúng tài khoản sau mở lại app.
 class AccountImageProvider extends ImageProvider<AccountImageProvider> {
   final String url;
   final AccountImageCache cache;
@@ -63,7 +62,6 @@ class AccountImageProvider extends ImageProvider<AccountImageProvider> {
       }
       return await decode(await ui.ImmutableBuffer.fromUint8List(bytes));
     } catch (_) {
-      // Cùng quy tắc của NetworkImage: không để yêu cầu lỗi kẹt trong cache RAM.
       scheduleMicrotask(() => PaintingBinding.instance.imageCache.evict(this));
       rethrow;
     }

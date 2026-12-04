@@ -79,7 +79,6 @@ class MyTasksCubit extends Cubit<MyTasksState> {
         ),
       );
       if (localOnly) return;
-      // Giới hạn chờ giao diện; worker vẫn đồng bộ và báo kết quả qua luồng chung.
       final latest = await (_pendingRefresh ??= _refresh()).timeout(
         const Duration(seconds: 5),
       );

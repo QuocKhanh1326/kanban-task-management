@@ -2,22 +2,18 @@ import 'package:flutter/foundation.dart';
 
 import '../../domain/entities/board_column.dart';
 
-// Các trạng thái phản hồi từ ColumnBloc
 abstract class ColumnState {
   const ColumnState();
 }
 
-// Trạng thái khởi tạo
 class ColumnInitial extends ColumnState {
   const ColumnInitial();
 }
 
-// Đang xử lý tác vụ cột
 class ColumnLoading extends ColumnState {
   const ColumnLoading();
 }
 
-// Đã tải danh sách cột thành công
 class ColumnLoaded extends ColumnState {
   final List<BoardColumn> columns;
 
@@ -39,7 +35,6 @@ class ColumnLoaded extends ColumnState {
   int get hashCode => columns.hashCode;
 }
 
-// Lỗi xảy ra khi thao tác cột
 class ColumnFailureState extends ColumnState {
   final String message;
   final bool accessDenied;

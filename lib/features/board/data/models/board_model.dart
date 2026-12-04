@@ -2,7 +2,6 @@ import 'dart:convert';
 
 import '../../domain/entities/board.dart';
 
-// Mô hình dữ liệu bảng Kanban ánh xạ bảng public.boards
 class BoardModel {
   final String id;
   final String title;
@@ -44,13 +43,11 @@ class BoardModel {
     this.category = 'Active',
   });
 
-  // Tính tiến độ hoàn thành của bảng (0.0 đến 1.0)
   double get progress {
     if (totalTasks == 0) return 0.0;
     return doneTasks / totalTasks;
   }
 
-  // Chuyển đổi từ bản ghi JSON của Supabase PostgREST
   factory BoardModel.fromMap(Map<String, dynamic> map) {
     final isPriv = map['is_private'] as bool? ?? false;
     return BoardModel(
@@ -76,7 +73,6 @@ class BoardModel {
     );
   }
 
-  // Chuyển đổi sang Map JSON để gửi lên Supabase
   Map<String, dynamic> toMap() {
     return {
       'id': id,
@@ -90,7 +86,6 @@ class BoardModel {
     };
   }
 
-  // Chuyển đổi sang Map để lưu trữ vào SQLite cục bộ (local_boards)
   Map<String, dynamic> toLocalMap() {
     return {
       'id': id,
@@ -113,7 +108,6 @@ class BoardModel {
     };
   }
 
-  // Khởi tạo từ Map đọc từ SQLite cục bộ (local_boards)
   factory BoardModel.fromLocalMap(Map<String, dynamic> map) {
     final isPriv = (map['is_private'] == 1 || map['is_private'] == true);
     return BoardModel(
@@ -141,7 +135,6 @@ class BoardModel {
     );
   }
 
-  /// Giải mã tối đa 3 thành viên xem trước từ JSONB máy chủ hoặc chuỗi JSON cục bộ.
   static List<BoardMemberPreview> parseMemberPreviews(Object? raw) {
     Object? decoded = raw;
     if (decoded is String && decoded.isNotEmpty) {
@@ -165,14 +158,12 @@ class BoardModel {
     return List<BoardMemberPreview>.unmodifiable(previews);
   }
 
-  /// Mã hóa danh sách xem trước thành viên để lưu gọn trong cột SQLite.
   static String encodeMemberPreviews(List<BoardMemberPreview> previews) =>
       jsonEncode([
         for (final p in previews.take(3))
           {'name': p.name, 'avatar_url': p.avatarUrl},
       ]);
 
-  // Sao chép bản ghi với các thuộc tính cập nhật
   BoardModel copyWith({
     String? id,
     String? title,

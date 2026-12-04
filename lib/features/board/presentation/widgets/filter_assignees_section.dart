@@ -83,7 +83,6 @@ class FilterAssigneesSection extends StatelessWidget {
         ),
       ),
 
-      // Hiển thị danh sách chip thành viên đã chọn để người dùng dễ theo dõi và xóa nhanh
       if (selectedIds.isNotEmpty) ...[
         const SizedBox(height: 10),
         Wrap(

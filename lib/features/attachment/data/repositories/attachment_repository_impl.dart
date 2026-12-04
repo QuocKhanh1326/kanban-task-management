@@ -16,14 +16,12 @@ import '../datasources/attachment_remote_data_source.dart';
 import '../datasources/attachment_local_data_source.dart';
 import '../models/attachment_model.dart';
 
-// Triển khai AttachmentRepository xử lý Storage, CSDL và chuyển đổi lỗi sang Failure
 class AttachmentRepositoryImpl implements AttachmentRepository {
   final AttachmentRemoteDataSource remoteDataSource;
   final AttachmentLocalDataSource localDataSource;
   final NetworkInfoService networkInfo;
   final _fileDownloads = <String, Future<File>>{};
 
-  // Giới hạn dung lượng tệp
   static const int maxCoverSizeBytes = 5 * 1024 * 1024; // 5MB
   static const int maxAttachmentSizeBytes = 20 * 1024 * 1024; // 20MB
 
@@ -41,7 +39,6 @@ class AttachmentRepositoryImpl implements AttachmentRepository {
     required File file,
   }) => AppDatabase.inAccount(() async {
     try {
-      // 1. Kiểm tra tính hợp lệ và dung lượng tệp tại máy khách trước khi gọi mạng
       if (!file.existsSync()) {
         return const Left(
           ValidationFailure('Tệp không tồn tại trên thiết bị.'),
@@ -71,7 +68,6 @@ class AttachmentRepositoryImpl implements AttachmentRepository {
         fileName: fileName,
       );
 
-      // 2. Tải tệp lên bucket attachments (Riêng tư)
       await remoteDataSource.uploadToStorage(
         bucket: SupabaseConstants.attachmentsBucket,
         path: storagePath,
@@ -89,7 +85,6 @@ class AttachmentRepositoryImpl implements AttachmentRepository {
           fileSize: fileSize,
         );
       } catch (dbError) {
-        // Chỉ hoàn tác Storage khi chưa ghi được bản ghi máy chủ.
         try {
           await remoteDataSource.deleteFromStorage(
             bucket: SupabaseConstants.attachmentsBucket,
@@ -130,7 +125,6 @@ class AttachmentRepositoryImpl implements AttachmentRepository {
     required File imageFile,
   }) async {
     try {
-      // 1. Kiểm tra tính hợp lệ và dung lượng ảnh bìa tại máy khách trước khi gọi mạng
       if (!imageFile.existsSync()) {
         return const Left(
           ValidationFailure('Ảnh bìa không tồn tại trên thiết bị.'),
@@ -160,7 +154,6 @@ class AttachmentRepositoryImpl implements AttachmentRepository {
         fileName: fileName,
       );
 
-      // 2. Tải ảnh lên bucket covers (riêng tư)
       await remoteDataSource.uploadToStorage(
         bucket: SupabaseConstants.coversBucket,
         path: storagePath,
@@ -168,7 +161,6 @@ class AttachmentRepositoryImpl implements AttachmentRepository {
         mimeType: mimeType,
       );
 
-      // 3. Sinh liên kết có chữ ký và cập nhật cards.cover_url
       final signedUrl = await remoteDataSource.createCoverSignedUrl(
         path: storagePath,
         expiresIn: 315360000,
@@ -180,7 +172,6 @@ class AttachmentRepositoryImpl implements AttachmentRepository {
         );
         return Right(signedUrl);
       } catch (dbError) {
-        // Hoàn tác: Xóa ảnh vừa tải lên trên Storage nếu cập nhật CSDL thất bại
         try {
           await remoteDataSource.deleteFromStorage(
             bucket: SupabaseConstants.coversBucket,
@@ -369,7 +360,6 @@ class AttachmentRepositoryImpl implements AttachmentRepository {
       );
       await remoteDataSource.deleteAttachmentRecord(attachmentId);
       String? clearedCover;
-      // Giữ nội dung trên Storage nếu chưa xác nhận thẻ đã gỡ liên kết.
       try {
         final cover = await remoteDataSource.getCardCover(cardId);
         var canDeleteFile = cover == null || !_isAttachmentCover(cover, path);
@@ -412,7 +402,6 @@ class AttachmentRepositoryImpl implements AttachmentRepository {
         parts.skip(5).join('/') == path;
   }
 
-  // Tiện ích bóc tách đường dẫn tương đối trên Storage nếu đầu vào là URL đầy đủ
   static String extractStoragePath(String pathOrUrl, {String? bucket}) {
     final trimmed = pathOrUrl.trim();
     if (trimmed.isEmpty) return '';
@@ -428,7 +417,6 @@ class AttachmentRepositoryImpl implements AttachmentRepository {
     if (bucket != null) {
       bucketIdx = segments.indexOf(bucket);
     }
-    // Nếu không tìm thấy bucket chỉ định, tự động tìm covers hoặc attachments
     if (bucketIdx == -1) {
       bucketIdx = segments.indexOf(SupabaseConstants.coversBucket);
       if (bucketIdx == -1) {
@@ -485,7 +473,6 @@ class AttachmentRepositoryImpl implements AttachmentRepository {
     }
   }
 
-  // Chuyển đổi các loại ngoại lệ thành Failure tương ứng
   Either<Failure, T> _handleException<T>(Object error, String defaultMessage) {
     if (error is PostgrestException) {
       if (error.code == '42501') {

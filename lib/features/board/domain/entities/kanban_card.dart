@@ -52,7 +52,6 @@ class KanbanCard {
     this.priority = 'MEDIUM',
   });
 
-  /// Thêm cuối danh sách việc phụ, lập lại vị trí khi không còn khe số hợp lệ.
   KanbanCard appendSubtask(CardSubtask task) {
     final plan = FractionalIndexing.planInsertion(
       subtasks.map((row) => PositionAssignment(row.id, row.position)).toList(),
@@ -71,7 +70,6 @@ class KanbanCard {
     );
   }
 
-  /// Giữ dữ liệu mới nhất cho các trường không được sửa trong bản nháp.
   KanbanCard applyEdits(KanbanCard edited, {required KanbanCard base}) {
     final mergedLists = _mergeEdits(
       checklists,
@@ -202,7 +200,6 @@ class KanbanCard {
     return result.values.toList();
   }
 
-  // Bản sao cập nhật linh hoạt (Cần thiết cho Optimistic UI update khi kéo thả thẻ)
   KanbanCard copyWith({
     String? id,
     String? columnId,

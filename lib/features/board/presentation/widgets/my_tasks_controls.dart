@@ -178,7 +178,6 @@ class MyTasksControls extends StatelessWidget {
                 child: PopupMenuButton<String>(
                   tooltip: 'Lọc theo bảng',
                   position: PopupMenuPosition.under,
-                  // Khung cao 28 px trong vùng bấm 48 px; menu bám đáy khung.
                   offset: const Offset(0, -10),
                   constraints: const BoxConstraints(
                     minWidth: 224,

@@ -1,6 +1,5 @@
 import 'user_profile.dart';
 
-/// Kết quả đăng ký tài khoản, phân biệt đăng nhập ngay và chờ xác minh email.
 class AuthRegisterResult {
   final UserProfile user;
   final bool requiresEmailVerification;

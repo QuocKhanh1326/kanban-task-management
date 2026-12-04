@@ -4,28 +4,21 @@ import 'package:sqflite/sqflite.dart';
 import 'package:taks_management_kanban/core/database/app_database.dart';
 import 'package:taks_management_kanban/features/comment/data/models/comment_model.dart';
 
-/// Giao diện nguồn dữ liệu cục bộ quản lý Bình luận thảo luận trên SQLite
 abstract class CommentLocalDataSource {
-  /// Khởi tạo factory trỏ tới lớp cài đặt mặc định
   factory CommentLocalDataSource({
     Database? database,
     AppDatabase? appDatabase,
   }) = CommentLocalDataSourceImpl;
 
-  /// Lấy danh sách bình luận của một thẻ, sắp xếp theo thời gian tạo tăng dần
   Future<List<CommentModel>> getComments(String cardId);
 
-  /// Lưu danh sách bình luận của một thẻ vào SQLite (bọc transaction, upsert an toàn)
   Future<void> saveComments(String cardId, List<CommentModel> comments);
 
-  /// Lưu hoặc cập nhật một bình luận vào SQLite
   Future<void> saveComment(CommentModel comment, {bool locallyCreated = false});
 
-  /// Xóa bình luận theo mã định danh
   Future<void> deleteComment(String id);
 }
 
-/// Triển khai CommentLocalDataSource trực tiếp trên cơ sở dữ liệu SQLite cục bộ
 class CommentLocalDataSourceImpl implements CommentLocalDataSource {
   final Database? database;
   final AppDatabase _appDatabase;
@@ -39,7 +32,6 @@ class CommentLocalDataSourceImpl implements CommentLocalDataSource {
   @override
   Future<List<CommentModel>> getComments(String cardId) async {
     final db = await _db;
-    // Thực hiện LEFT JOIN với local_profiles để lấy thông tin tác giả bình luận
     final results = await db.rawQuery(
       '''
       SELECT 
@@ -123,13 +115,11 @@ class CommentLocalDataSourceImpl implements CommentLocalDataSource {
     });
   }
 
-  /// Lưu một bình luận và cập nhật hồ sơ người dùng trong transaction
   Future<void> _saveCommentInTxn(
     DatabaseExecutor txn,
     CommentModel comment, {
     String? defaultCardId,
   }) async {
-    // Lưu hồ sơ tác giả bình luận vào local_profiles nếu có thông tin
     if (comment.userId.isNotEmpty &&
         (comment.userName != null ||
             comment.userAvatar != null ||
@@ -155,8 +145,6 @@ class CommentLocalDataSourceImpl implements CommentLocalDataSource {
     ]);
   }
 
-  /// Trợ giúp Upsert an toàn (Update -> nếu không có dòng nào thì Insert)
-  /// Tránh dùng ConflictAlgorithm.replace làm kích hoạt lệnh DELETE ngầm và ON DELETE CASCADE phá hủy dữ liệu con
   Future<void> _upsertRow(
     DatabaseExecutor executor,
     String table,

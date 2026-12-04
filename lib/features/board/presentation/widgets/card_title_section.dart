@@ -24,7 +24,6 @@ class CardTitleSection extends StatelessWidget {
     child: Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        // Nút tròn tích hoàn thành công việc
         Padding(
           padding: const EdgeInsets.only(right: 12),
           child: readOnly

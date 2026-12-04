@@ -3,7 +3,6 @@ import 'dart:io';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-/// Cache hiển thị ngắn hạn; ứng dụng tạo một đối tượng cho mỗi phạm vi tài khoản.
 class AttachmentMediaCache {
   final _files = <String, File>{};
   final _urls = <String, String>{};

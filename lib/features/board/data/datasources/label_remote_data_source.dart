@@ -3,7 +3,6 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../../core/database/delta_sync.dart';
 import '../models/label_model.dart';
 
-// Giao diện nguồn dữ liệu thao tác với Nhãn phân loại qua Supabase PostgREST
 abstract class LabelRemoteDataSource {
   Future<List<LabelModel>> getBoardLabels(String boardId);
 
@@ -32,7 +31,6 @@ abstract class LabelRemoteDataSource {
   });
 }
 
-// Triển khai LabelRemoteDataSource kết nối trực tiếp Supabase PostgREST
 class LabelRemoteDataSourceImpl implements LabelRemoteDataSource {
   final SupabaseClient client;
 

@@ -1,6 +1,5 @@
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
-// Định dạng nội dung thông báo đẩy, tô màu xanh thương hiệu cho các thẻ @nhắc tên
 String formatMentionMarkup(String body) {
   if (!body.contains('@')) return body;
   final mentionRegex = RegExp(
@@ -13,7 +12,6 @@ String formatMentionMarkup(String body) {
   );
 }
 
-// Khởi tạo danh sách nút thao tác phù hợp theo loại thông báo
 List<AndroidNotificationAction> buildNotificationActions(String type) {
   final normalizedType = type.toUpperCase();
   final canReply =
@@ -23,7 +21,6 @@ List<AndroidNotificationAction> buildNotificationActions(String type) {
       'mark_read',
       'Đánh dấu đã đọc',
       cancelNotification: true,
-      // Dùng phiên Auth và luồng chờ khởi động của ứng dụng để lưu trạng thái.
       showsUserInterface: true,
     ),
     if (canReply)

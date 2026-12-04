@@ -82,7 +82,6 @@ class KanbanApp extends StatelessWidget {
         client: client,
       );
     } catch (_) {
-      // Dự phòng khi chạy trong môi trường test chưa khởi tạo Supabase
       return _FallbackNotificationRepository();
     }
   }
@@ -181,7 +180,6 @@ class KanbanApp extends StatelessWidget {
                         darkTheme: AppTheme.darkTheme,
                         themeMode: mode,
                         home: home ?? const AppSplashScreen(),
-                        // Bắt an toàn các route Deep Link từ Android intent để không gây crash trong release mode
                         onGenerateRoute: (settings) {
                           if (settings.name != null &&
                               settings.name!.contains('login-callback')) {
@@ -220,7 +218,6 @@ class KanbanApp extends StatelessWidget {
   }
 }
 
-// Giải phóng trạng thái và kênh của tài khoản cũ trước khi dùng tài khoản mới.
 class _AccountBlocScope extends StatelessWidget {
   final PushNotificationService? pushService;
   final AuthRepository authRepository;
@@ -283,7 +280,6 @@ class _AccountBlocScope extends StatelessWidget {
         ),
       ),
     );
-    // Bộ nhận push sống theo ứng dụng, không bị hủy cùng BLoC tài khoản cũ.
     return pushService == null
         ? accounts
         : NotificationPushScope(
@@ -294,7 +290,6 @@ class _AccountBlocScope extends StatelessWidget {
   }
 }
 
-// Kho lưu trữ thông báo dự phòng khi chạy môi trường kiểm thử chưa khởi tạo Supabase
 class _FallbackNotificationRepository implements NotificationRepository {
   @override
   Future<Either<Failure, AppNotification>> getNotificationById(

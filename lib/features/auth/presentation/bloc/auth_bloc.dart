@@ -7,7 +7,6 @@ import '../../domain/repositories/auth_repository.dart';
 import 'auth_event.dart';
 import 'auth_state.dart';
 
-// Một điểm tiếp nhận giữ đúng thứ tự yêu cầu giữa các loại sự kiện Auth.
 class AuthBloc extends Bloc<AuthEvent, AuthState> {
   final AuthRepository repository;
   int _requestRevision = 0;
@@ -94,7 +93,6 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
         return true;
       }());
     }
-    // Không hủy tác vụ SDK; chỉ kết quả của yêu cầu mới nhất được phát ra UI.
     if (revision == _requestRevision && !emit.isDone) emit(result);
   }
 
@@ -128,7 +126,6 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
         emit(AuthAuthenticated(profile));
       }
     } catch (_) {
-      // Khi mạng lỗi, giữ hồ sơ hiện tại để kiểm tra lại ở lượt sau.
     } finally {
       _checkingEmail = false;
     }
@@ -245,7 +242,6 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   }
 
   AuthState _userState(UserProfile? user) => user == null
-      // OAuth có thể đang chờ liên kết callback; giữ cách giải phóng trạng thái tải.
       ? const AuthUnauthenticated()
       : AuthAuthenticated(user);
 

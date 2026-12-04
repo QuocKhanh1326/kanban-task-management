@@ -4,7 +4,6 @@ import '../../../../core/database/app_database.dart';
 import 'mutation_types.dart';
 import 'pending_mutation_model.dart';
 
-/// Chụp liên kết trước khi xóa cha để dọn đúng các lệnh con đã bị bao phủ.
 Future<({Map<String, dynamic> payload, List<String> obsolete})>
 captureMutationContext(
   DatabaseExecutor db,

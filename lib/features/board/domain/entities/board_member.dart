@@ -1,4 +1,3 @@
-/// Dữ liệu nghiệp vụ; ánh xạ lưu trữ thuộc lớp dữ liệu.
 class BoardMember {
   final String id;
   final String boardId;

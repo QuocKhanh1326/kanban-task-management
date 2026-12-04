@@ -1,7 +1,3 @@
-/// Cấu hình tên miền HTTPS duy nhất cho Android App Links của KBoard.
-///
-/// Mặc định dùng `kboard-links.pages.dev`, có thể ghi đè khi build bằng
-/// `--dart-define=APP_LINK_HOST=<domain>`.
 class AppLinkConfig {
   AppLinkConfig._();
 

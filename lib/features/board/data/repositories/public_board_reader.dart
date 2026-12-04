@@ -26,7 +26,6 @@ import '../models/card_model.dart';
 import '../models/label_model.dart';
 import '../models/board_member_model.dart';
 
-/// Dữ liệu khách chỉ tồn tại trong lượt xem; không truy cập SQLite hay hàng đợi ghi.
 class PublicBoardReader
     implements
         ColumnRepository,

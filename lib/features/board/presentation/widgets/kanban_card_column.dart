@@ -18,7 +18,6 @@ class CardDragInfo {
   });
 }
 
-/// Sở hữu vùng đón thẻ, đo vị trí và cuộn dọc của một cột.
 class KanbanCardColumn extends StatefulWidget {
   final String columnId;
   final double columnWidth;
@@ -65,7 +64,6 @@ class _KanbanCardColumnState extends State<KanbanCardColumn> {
   late final ValueNotifier<CardDragInfo> _columnDrag;
   Timer? _verticalScrollTimer;
   double _verticalScrollStep = 0;
-  // Nửa chiều cao thẻ nổi dùng chung khi thẻ đi qua các cột.
   static double _draggingCardHalfHeight = 34;
 
   @override
@@ -203,7 +201,6 @@ class _KanbanCardColumnState extends State<KanbanCardColumn> {
       if (box == null || !box.hasSize || !box.attached) continue;
       var midY = box.localToGlobal(Offset(0, box.size.height / 2)).dy;
 
-      // Nếu đang mở khoảng trống trước thẻ i, thẻ i bị dịch xuống: cần đệm hysteresis để tránh nhảy chập chờn
       if (currentHoverIndex == i) {
         midY += hysteresis;
       } else if (currentHoverIndex == i + 1) {
@@ -234,24 +231,20 @@ class _KanbanCardColumnState extends State<KanbanCardColumn> {
         final isHovered =
             dragInfo.hoveredColumnId == widget.columnId && isDragging;
 
-        // Danh sách thẻ không gồm thẻ đang kéo: chỉ số thả (hoveredCardIndex) luôn tính trên danh sách này
         final others = isSourceColumn
             ? columnCards.where((c) => c.id != draggingCard.id).toList()
             : columnCards;
 
-        // Vị trí ban đầu của thẻ đang kéo trong cột nguồn
         final initialSourceIndex = isSourceColumn
             ? columnCards.indexWhere((c) => c.id == draggingCard.id)
             : -1;
 
-        // Vị trí khoảng trống đón thẻ (null khi con trỏ không nằm trên cột này)
         final int? gapIndex = isHovered
             ? (dragInfo.hoveredCardIndex ??
                       (isSourceColumn ? initialSourceIndex : others.length))
                   .clamp(0, others.length)
             : null;
 
-        // Thả về đúng chỗ cũ: giữ nguyên khoảng trống của chính thẻ đang kéo thay vì mở khoảng mới
         final bool holeOpen =
             isSourceColumn &&
             initialSourceIndex >= 0 &&
@@ -264,7 +257,6 @@ class _KanbanCardColumnState extends State<KanbanCardColumn> {
             onMove: (details) {
               _updateVerticalScroll(details.offset);
 
-              // DragTarget đã kiểm tra con trỏ; không loại cột theo góc ảnh kéo.
               final activeOthers = details.data.columnId == widget.columnId
                   ? columnCards.where((c) => c.id != details.data.id).toList()
                   : columnCards;
@@ -279,7 +271,6 @@ class _KanbanCardColumnState extends State<KanbanCardColumn> {
             },
             onAcceptWithDetails: (details) {
               _stopVerticalScroll();
-              // Chỉ chấp nhận thả thẻ khi cột đang thực sự mở ra đón thẻ
               if (!isHovered) return;
 
               final activeOthers = columnCards
@@ -308,7 +299,6 @@ class _KanbanCardColumnState extends State<KanbanCardColumn> {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    // Tiêu đề cột Kanban
                     widget.header,
                     Padding(
                       key: _cardListKey,
@@ -316,9 +306,6 @@ class _KanbanCardColumnState extends State<KanbanCardColumn> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          // Danh sách thẻ trong cột kèm cơ chế Kéo - Thả (Drag & Drop) & Tự động Cuộn (Auto-Scroll).
-                          // Không chèn/xóa phần tử khi kéo: mỗi thẻ có khoảng trống phía trên co giãn được,
-                          // thẻ đang kéo tự thu gọn, nhờ đó một khoảng thu lại đồng thời với một khoảng mở ra.
                           ConstrainedBox(
                             constraints: BoxConstraints(
                               maxHeight:
@@ -376,7 +363,6 @@ class _KanbanCardColumnState extends State<KanbanCardColumn> {
                           ),
                           const SizedBox(height: 6),
 
-                          // Nút thêm thẻ viền nét đứt ở cuối cột
                           widget.footer,
                         ],
                       ),

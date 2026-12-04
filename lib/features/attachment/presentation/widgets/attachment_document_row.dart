@@ -144,7 +144,6 @@ class AttachmentDocumentRow extends StatelessWidget {
     );
   }
 
-  // Huy hiệu icon màu phân loại theo định dạng tệp
   Widget _buildMimeTypeBadge(BuildContext context, Attachment item) {
     Color badgeColor;
     IconData badgeIcon;

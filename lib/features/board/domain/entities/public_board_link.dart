@@ -1,6 +1,5 @@
 import '../../../../core/constants/app_link_config.dart';
 
-/// Liên kết chỉ xem không cấp tư cách thành viên (chỉ dùng HTTPS App Links).
 class PublicBoardLink {
   static final _uuidRegex = RegExp(
     r'^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$',

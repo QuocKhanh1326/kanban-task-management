@@ -88,7 +88,6 @@ class _MyTasksScreenState extends State<MyTasksScreen>
     _tickerEnabled = enabled;
     if (enabled) {
       if (wasDisabled) {
-        // Khi tab hiện lại, đọc thay đổi cục bộ mà không yêu cầu đồng bộ mới.
         context.read<MyTasksCubit>().load(localOnly: true);
       }
       _scheduleMidnightRefresh();
@@ -143,7 +142,6 @@ class _MyTasksScreenState extends State<MyTasksScreen>
             Expanded(
               child: BlocBuilder<MyTasksCubit, MyTasksState>(
                 builder: (context, state) {
-                  // Lần đầu sau cài mới chưa có snapshot đầy đủ: tránh hiển thị số đếm tạm gây hiểu nhầm.
                   final initialSyncing =
                       !state.snapshot.hasSnapshot &&
                       (state.loading || state.refreshing) &&

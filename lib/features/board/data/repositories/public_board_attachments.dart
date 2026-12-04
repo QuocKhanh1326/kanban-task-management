@@ -7,7 +7,6 @@ import '../../../attachment/domain/repositories/attachment_repository.dart';
 import '../../../attachment/data/models/attachment_model.dart';
 import 'public_board_reader.dart';
 
-/// Tệp khách xem chỉ lưu tạm trong lượt mở, không cập nhật SQLite của thành viên.
 class PublicBoardAttachments implements AttachmentRepository {
   PublicBoardAttachments(this.reader);
   final PublicBoardReader reader;
@@ -90,7 +89,6 @@ class PublicBoardAttachments implements AttachmentRepository {
     String storagePath, {
     int expiresIn = 3600,
   }) async {
-    // Khách tải tệp qua bộ kiểm tra quyền, không giữ URL ký dài hạn.
     return const Left(
       PermissionFailure('Vui lòng mở tệp từ danh sách đính kèm.'),
     );

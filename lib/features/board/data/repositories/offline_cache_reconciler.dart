@@ -17,7 +17,6 @@ import '../models/card_model.dart';
 import '../models/column_model.dart';
 import '../models/label_model.dart';
 
-/// Đối chiếu đầy đủ sau kết nối lại, không suy việc xóa từ một trang Delta.
 class OfflineCacheReconciler {
   final SupabaseClient client;
   final Database? database;
@@ -45,7 +44,6 @@ class OfflineCacheReconciler {
     });
     if (!complete) return false;
     for (final board in visible) {
-      // Gửi lệnh mới giữa hai bảng, ngoài giao dịch áp dụng dữ liệu cục bộ.
       if (sendPending != null && !await sendPending()) return false;
       final cardRead = beginRemoteRead(
         'board_cards_${board.id}',
@@ -96,7 +94,6 @@ class OfflineCacheReconciler {
         final protected = await queue.protectedEntityIds(
           protectFailedDeletes: false,
         );
-        // Lệnh lỗi vẫn giữ để xử lý, nhưng không giữ thẻ/cột ma sau snapshot đầy đủ.
         final activeProtected = await queue.protectedEntityIds(
           includeFailed: false,
         );

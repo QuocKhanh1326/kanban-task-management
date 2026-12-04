@@ -14,7 +14,6 @@ import '../features/notification/presentation/notification_opener.dart';
 import '../features/notification/presentation/screens/notification_screen.dart';
 import 'navigation/app_navigation.dart';
 
-// Giữ lượt bấm đến khi phiên và Navigator sẵn sàng; chỉ app quyết định route.
 class NotificationPushScope extends StatefulWidget {
   final PushNotificationService service;
   final NotificationRepository repository;
@@ -112,7 +111,6 @@ class _NotificationPushScopeState extends State<NotificationPushScope>
     }
     if (!markReadOnly) _opening = true;
     try {
-      // Payload cũ có thể thiếu người nhận; xác minh bản ghi bằng phiên và RLS hiện hành.
       final lookup = await widget.repository.getNotificationById(id);
       if (!mounted ||
           _account != account ||

@@ -2,13 +2,11 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 
-// Lớp cơ sở cho toàn bộ sự kiện quản lý Tệp đính kèm và Ảnh bìa (AttachmentEvent)
 @immutable
 abstract class AttachmentEvent {
   const AttachmentEvent();
 }
 
-// Sự kiện yêu cầu tải lên tệp đính kèm vào thẻ
 class UploadAttachmentEvent extends AttachmentEvent {
   final String boardId;
   final String cardId;
@@ -33,7 +31,6 @@ class UploadAttachmentEvent extends AttachmentEvent {
   int get hashCode => Object.hash(boardId, cardId, file.path);
 }
 
-// Sự kiện yêu cầu tải lên và đặt ảnh bìa cho thẻ
 class UploadCoverImageEvent extends AttachmentEvent {
   final String boardId;
   final String cardId;
@@ -58,7 +55,6 @@ class UploadCoverImageEvent extends AttachmentEvent {
   int get hashCode => Object.hash(boardId, cardId, imageFile.path);
 }
 
-// Sự kiện yêu cầu nạp danh sách tệp đính kèm theo mã thẻ
 class LoadAttachmentsEvent extends AttachmentEvent {
   final String cardId;
 
@@ -77,7 +73,6 @@ class LoadAttachmentsEvent extends AttachmentEvent {
   int get hashCode => Object.hash(cardId, silent);
 }
 
-// Sự kiện yêu cầu xóa tệp đính kèm khỏi kho lưu trữ và cơ sở dữ liệu
 class DeleteAttachmentEvent extends AttachmentEvent {
   final String attachmentId;
   final String storagePath;
@@ -102,7 +97,6 @@ class DeleteAttachmentEvent extends AttachmentEvent {
   int get hashCode => Object.hash(attachmentId, storagePath, cardId);
 }
 
-// Sự kiện đặt một đường dẫn ảnh có sẵn làm ảnh bìa cho thẻ
 class SetAsCoverEvent extends AttachmentEvent {
   final String cardId;
   final String coverUrl;
@@ -121,7 +115,6 @@ class SetAsCoverEvent extends AttachmentEvent {
   int get hashCode => Object.hash(cardId, coverUrl);
 }
 
-// Sự kiện gỡ ảnh bìa khỏi thẻ và xóa trên kho lưu trữ
 class RemoveCoverEvent extends AttachmentEvent {
   final String cardId;
   final String coverPath;

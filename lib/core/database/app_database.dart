@@ -7,8 +7,6 @@ import 'package:sqflite/sqflite.dart';
 
 import '../errors/failures.dart';
 
-/// Singleton quản trị cơ sở dữ liệu SQLite cục bộ cho KBoard.
-/// Hỗ trợ lưu trữ offline-first, ràng buộc khóa ngoại toàn vẹn và mở rộng kiểm thử FFI.
 class AppDatabase {
   static const String databaseName = 'kanban_offline.db';
   static const int databaseVersion = 8;
@@ -16,7 +14,6 @@ class AppDatabase {
   static final Object _transactionKey = Object();
   static final Object _accountKey = Object();
 
-  /// Kiểm tra phiên tại ranh giới kho dữ liệu, thay vì rải trong từng nhánh lỗi.
   static Future<T> inAccount<T>(Future<T> Function() action) async {
     checkSession();
     final account = instance.accountId;
@@ -32,7 +29,6 @@ class AppDatabase {
     if (context != null) ensureAccount(context.id);
   }
 
-  /// Dùng cùng giao dịch cho dữ liệu nghiệp vụ và hàng đợi thay đổi.
   static Future<DatabaseExecutor> executor(
     Database? database,
     AppDatabase appDatabase,
@@ -42,7 +38,6 @@ class AppDatabase {
         Zone.current[_transactionKey]
             as ({Database database, Transaction transaction})?;
     if (context != null) {
-      // Kết nối đã mở trước giao dịch; không truy vấn kiểm tra phục hồi tại đây.
       final store =
           appDatabase._account == null && appDatabase.accountIdProvider != null
           ? appDatabase.forAccount(appDatabase.accountId ?? '_signed_out')
@@ -87,7 +82,6 @@ class AppDatabase {
     );
   }
 
-  // Tên các bảng thông tin cá nhân và hệ thống bảng Kanban
   static const String tableProfiles = 'local_profiles';
   static const String tableBoards = 'local_boards';
   static const String tableBoardMembers = 'local_board_members';
@@ -108,7 +102,6 @@ class AppDatabase {
   final String? _account;
   final Map<String, AppDatabase> _accounts = {};
 
-  /// Phiên đăng nhập chỉ chọn vùng dữ liệu; không xóa hàng đợi của phiên cũ.
   String? Function()? accountIdProvider;
   String? get accountId => accountIdProvider?.call();
 
@@ -135,7 +128,6 @@ class AppDatabase {
   Database? _database;
   Future<Database>? _openingFuture;
 
-  /// Lấy thể hiện cơ sở dữ liệu đã mở hoặc tự động khởi tạo nếu chưa có.
   Future<Database> get database async {
     if (_account == null && accountIdProvider != null) {
       final account = accountId;
@@ -182,8 +174,6 @@ class AppDatabase {
     return false;
   }
 
-  /// Chuyển tệp cũ cho tài khoản đăng nhập đầu tiên theo quy tắc nâng cấp đã chốt.
-  /// Sao chép nguyên tử, giữ bản gốc và từ chối ghi đè vùng dữ liệu đã có.
   Future<void> recoverLegacyData({required String confirmedAccountId}) async {
     if (confirmedAccountId.isEmpty || confirmedAccountId != accountId) {
       throw const ValidationFailure(
@@ -221,7 +211,6 @@ class AppDatabase {
         );
       }
       ensureAccount(confirmedAccountId);
-      // Giữ chủ dữ liệu trước khi sao chép để có thể thử lại sau gián đoạn.
       await source.insert(tableSyncMetadata, {
         'entity_key': marker,
         'last_synced_at': DateTime.now().toUtc().toIso8601String(),
@@ -258,7 +247,6 @@ class AppDatabase {
     });
   }
 
-  /// Mở cơ sở dữ liệu với tùy chọn đường dẫn và factory tùy biến phục vụ kiểm thử headless.
   Future<Database> openAppDatabase({
     String? path,
     DatabaseFactory? factory,
@@ -314,7 +302,6 @@ class AppDatabase {
     return db;
   }
 
-  /// Chờ lượt mở hiện tại trước khi đóng kết nối và các vùng tài khoản đã tạo.
   Future<void> close() async {
     try {
       if (_openingFuture != null) await _openingFuture;
@@ -331,7 +318,6 @@ class AppDatabase {
     }
   }
 
-  /// Cấu hình cơ sở dữ liệu: Bắt buộc kích hoạt ràng buộc khóa ngoại.
   static Future<void> onConfigure(Database db) async {
     await db.execute('PRAGMA foreign_keys = ON;');
   }
@@ -386,7 +372,6 @@ class AppDatabase {
         );
       }
       await _createCardBoardGuards(db);
-      // Đọc lại dữ liệu sau khi chuyển sang mốc do máy chủ quản lý.
       await db.delete(
         tableSyncMetadata,
         where:
@@ -412,9 +397,7 @@ class AppDatabase {
       BEGIN SELECT RAISE(ABORT, 'Cột còn thẻ thuộc bảng hiện tại.'); END;''');
   }
 
-  /// Khởi tạo cấu trúc 13 bảng theo đúng phân cấp cha - con và 6 chỉ mục tối ưu.
   static Future<void> onCreate(Database db, int version) async {
-    // 1. Bảng hồ sơ người dùng
     await db.execute('''
       CREATE TABLE IF NOT EXISTS $tableProfiles (
         id TEXT PRIMARY KEY,
@@ -427,7 +410,6 @@ class AppDatabase {
       );
     ''');
 
-    // 2. Bảng thông tin bảng Kanban
     await db.execute('''
       CREATE TABLE IF NOT EXISTS $tableBoards (
         id TEXT PRIMARY KEY,
@@ -445,7 +427,6 @@ class AppDatabase {
       );
     ''');
 
-    // 3. Bảng thành viên trong bảng (Phụ thuộc: local_boards, local_profiles)
     await db.execute('''
       CREATE TABLE IF NOT EXISTS $tableBoardMembers (
         id TEXT PRIMARY KEY,
@@ -456,7 +437,6 @@ class AppDatabase {
       );
     ''');
 
-    // 4. Bảng cột Kanban (Phụ thuộc: local_boards)
     await db.execute('''
       CREATE TABLE IF NOT EXISTS $tableColumns (
         id TEXT PRIMARY KEY,
@@ -469,7 +449,6 @@ class AppDatabase {
       );
     ''');
 
-    // 5. Bảng thẻ công việc (Phụ thuộc: local_columns, local_boards)
     await db.execute('''
       CREATE TABLE IF NOT EXISTS $tableCards (
         id TEXT PRIMARY KEY,
@@ -492,7 +471,6 @@ class AppDatabase {
       );
     ''');
 
-    // 6. Bảng người được giao việc (Phụ thuộc: local_cards, local_profiles)
     await db.execute('''
       CREATE TABLE IF NOT EXISTS $tableCardAssignees (
         id TEXT PRIMARY KEY,
@@ -502,7 +480,6 @@ class AppDatabase {
       );
     ''');
 
-    // 7. Bảng nhãn phân loại (Phụ thuộc: local_boards)
     await db.execute('''
       CREATE TABLE IF NOT EXISTS $tableLabels (
         id TEXT PRIMARY KEY,
@@ -513,7 +490,6 @@ class AppDatabase {
       );
     ''');
 
-    // 8. Bảng liên kết thẻ và nhãn (Phụ thuộc: local_cards, local_labels)
     await db.execute('''
       CREATE TABLE IF NOT EXISTS $tableCardLabels (
         id TEXT PRIMARY KEY,
@@ -522,7 +498,6 @@ class AppDatabase {
       );
     ''');
 
-    // 9. Bảng nhiệm vụ con (Phụ thuộc: local_cards)
     await db.execute('''
       CREATE TABLE IF NOT EXISTS $tableSubtasks (
         id TEXT PRIMARY KEY,
@@ -536,7 +511,6 @@ class AppDatabase {
       );
     ''');
 
-    // 10. Bảng bình luận thảo luận (Phụ thuộc: local_cards)
     await db.execute('''
       CREATE TABLE IF NOT EXISTS $tableComments (
         id TEXT PRIMARY KEY,
@@ -548,7 +522,6 @@ class AppDatabase {
       );
     ''');
 
-    // 11. Bảng tệp đính kèm (Phụ thuộc: local_cards)
     await db.execute('''
       CREATE TABLE IF NOT EXISTS $tableAttachments (
         id TEXT PRIMARY KEY,
@@ -562,7 +535,6 @@ class AppDatabase {
       );
     ''');
 
-    // 12. Bảng thông tin đồng bộ dữ liệu
     await db.execute('''
       CREATE TABLE IF NOT EXISTS $tableSyncMetadata (
         entity_key TEXT PRIMARY KEY,
@@ -570,7 +542,6 @@ class AppDatabase {
       );
     ''');
 
-    // 13. Bảng hàng đợi biến đổi cục bộ chờ đồng bộ lên máy chủ
     await db.execute('''
       CREATE TABLE IF NOT EXISTS $tablePendingMutations (
         id TEXT PRIMARY KEY,
@@ -584,7 +555,6 @@ class AppDatabase {
       );
     ''');
 
-    // Khởi tạo 6 chỉ mục tối ưu hóa hiệu năng truy vấn
     for (final ddl in [
       'CREATE INDEX IF NOT EXISTS idx_local_columns_board_pos ON $tableColumns(board_id, position);',
       'CREATE INDEX IF NOT EXISTS idx_local_cards_column_pos ON $tableCards(column_id, position);',

@@ -55,7 +55,6 @@ class FilterModalFrame extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // Thanh kéo trên cùng
             Center(
               child: Container(
                 margin: const EdgeInsets.only(top: 10, bottom: 6),
@@ -68,7 +67,6 @@ class FilterModalFrame extends StatelessWidget {
               ),
             ),
 
-            // Tiêu đề và nút đóng
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 4, 16, 12),
               child: Row(
@@ -110,7 +108,6 @@ class FilterModalFrame extends StatelessWidget {
               thickness: 1,
             ),
 
-            // Nội dung cuộn được
             Flexible(
               child: SingleChildScrollView(
                 padding: const EdgeInsets.symmetric(
@@ -127,7 +124,6 @@ class FilterModalFrame extends StatelessWidget {
               thickness: 1,
             ),
 
-            // Thanh tác vụ chân trang
             Padding(
               padding: EdgeInsets.fromLTRB(
                 20,
@@ -137,7 +133,6 @@ class FilterModalFrame extends StatelessWidget {
               ),
               child: Row(
                 children: [
-                  // Nút Đặt lại (bỏ chữ tất cả)
                   InkWell(
                     borderRadius: BorderRadius.circular(12),
                     onTap: onReset,
@@ -182,7 +177,6 @@ class FilterModalFrame extends StatelessWidget {
 
                   const SizedBox(width: 10),
 
-                  // Nút Áp dụng bộ lọc
                   Expanded(
                     child: InkWell(
                       borderRadius: BorderRadius.circular(12),

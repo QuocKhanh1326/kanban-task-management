@@ -67,13 +67,11 @@ class _KanbanBoardCanvasState extends State<KanbanBoardCanvas> {
     final to = _dragHoverColumnIndex!;
     if (from == to || index == from) return Offset.zero;
 
-    // Khi kéo sang phải: các cột ở giữa (from, to] trượt sang trái nhường chỗ
     if (from < to) {
       if (index > from && index <= to) {
         return const Offset(-1.0, 0.0);
       }
     }
-    // Khi kéo sang trái: các cột ở giữa [to, from) trượt sang phải nhường chỗ
     else if (from > to) {
       if (index >= to && index < from) {
         return const Offset(1.0, 0.0);
@@ -82,7 +80,6 @@ class _KanbanBoardCanvasState extends State<KanbanBoardCanvas> {
     return Offset.zero;
   }
 
-  // Quản lý phiên kéo thả thẻ trên toàn bảng bằng ValueNotifier để tối ưu FPS khi di chuyển chuột nhanh
   final ValueNotifier<CardDragInfo> _cardDragNotifier = ValueNotifier(
     const CardDragInfo(),
   );
@@ -199,14 +196,12 @@ class _KanbanBoardCanvasState extends State<KanbanBoardCanvas> {
     const edgeMargin = 70.0;
     const maxStep = 16.0;
 
-    // Nếu con trỏ ở vùng đáy màn hình (dưới 65% chiều cao) hoặc quá cao (< 80px): Ngưng cuộn tự động
     if (globalPos.dy < 80.0 || globalPos.dy > screenHeight * 0.65) {
       _stopBoardScroll();
       return;
     }
 
     if (globalPos.dx < edgeMargin) {
-      // Chỉ cuộn sang trái nếu bảng chưa ở vị trí đầu tiên
       if (_boardScrollController.hasClients &&
           _boardScrollController.offset <= 0) {
         _stopBoardScroll();
@@ -234,7 +229,6 @@ class _KanbanBoardCanvasState extends State<KanbanBoardCanvas> {
             .clamp(0.0, _boardScrollController.position.maxScrollExtent);
         _boardScrollController.jumpTo(newOffset);
 
-        // Tự động cập nhật cột đang đón thẻ khi bảng trượt ngang
         if (_cardDragNotifier.value.draggingCard != null &&
             _lastDragGlobalPos != null) {
           _updateHoveredColumnOnScroll(_lastDragGlobalPos!);
@@ -250,7 +244,6 @@ class _KanbanBoardCanvasState extends State<KanbanBoardCanvas> {
     }
 
     final screenHeight = MediaQuery.of(context).size.height;
-    // Nếu con trỏ ở vùng đáy màn hình: Hủy trạng thái đón thẻ ngay lập tức
     if (globalPos.dy < 80.0 || globalPos.dy > screenHeight * 0.65) {
       final current = _cardDragNotifier.value;
       if (current.hoveredColumnId != null) {
@@ -378,7 +371,6 @@ class _KanbanBoardCanvasState extends State<KanbanBoardCanvas> {
 
           return Column(
             children: [
-              // Horizontal Column Carousel View
               Expanded(
                 child: ListView.builder(
                   controller: _boardScrollController,
@@ -388,7 +380,6 @@ class _KanbanBoardCanvasState extends State<KanbanBoardCanvas> {
                   scrollCacheExtent: ScrollCacheExtent.pixels(colWidth * 2),
                   itemCount: columns.length + (widget.readOnly ? 0 : 1),
                   itemBuilder: (context, index) {
-                    // Cột cuối cùng là nút thêm cột mới
                     if (index == columns.length) {
                       return KanbanAddColumnTarget(
                         onMove: (details) {
@@ -453,7 +444,6 @@ class _KanbanBoardCanvasState extends State<KanbanBoardCanvas> {
                         final draggedCol = details.data;
                         final targetIndex = _dragHoverColumnIndex ?? index;
 
-                        // Tránh cập nhật vị trí vô ích khi thả vào đúng vị trí ban đầu
                         if (draggedCol.id == column.id ||
                             targetIndex == _dragSourceColumnIndex) {
                           setState(() {
@@ -534,7 +524,6 @@ class _KanbanBoardCanvasState extends State<KanbanBoardCanvas> {
                 ),
               ),
 
-              // Chỉ báo vị trí cột dạng chấm, tách widget riêng để chỉ vẽ lại khi cuộn
               if (columns.isNotEmpty)
                 KanbanPaginationDots(
                   scrollController: _boardScrollController,

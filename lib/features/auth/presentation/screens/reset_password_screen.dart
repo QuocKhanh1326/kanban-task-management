@@ -15,7 +15,6 @@ import '../bloc/auth_event.dart';
 import '../bloc/auth_state.dart';
 import '../../../../core/widgets/kanban_logo.dart';
 
-// Màn hình Đặt lại mật khẩu mới
 class ResetPasswordScreen extends StatefulWidget {
   const ResetPasswordScreen({super.key});
 
@@ -72,7 +71,6 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                 'Đặt lại mật khẩu thành công. Vui lòng đăng nhập bằng mật khẩu mới.',
                 kind: AppSnackBarKind.success,
               );
-              // Đăng xuất phiên làm việc hiện tại để bắt buộc người dùng đăng nhập lại bằng mật khẩu mới
               context.read<AuthBloc>().add(const AuthLogoutRequested());
               if (Navigator.of(context).canPop()) {
                 Navigator.of(context).pop();
@@ -100,11 +98,9 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      // Biểu tượng Logo thương hiệu KBoard
                       const Center(child: KanbanLogo(size: 64)),
                       const SizedBox(height: 16),
 
-                      // Tiêu đề màn hình
                       Text(
                         'Đặt lại mật khẩu mới',
                         textAlign: TextAlign.center,
@@ -116,7 +112,6 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                       ),
                       const SizedBox(height: 32),
 
-                      // Trường Mật khẩu mới
                       AuthPasswordField(
                         controller: _newPasswordController,
                         label: 'MẬT KHẨU MỚI',
@@ -127,7 +122,6 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                       ),
                       const SizedBox(height: 20),
 
-                      // Trường Xác nhận mật khẩu
                       AuthPasswordField(
                         controller: _confirmPasswordController,
                         label: 'XÁC NHẬN MẬT KHẨU',
@@ -141,7 +135,6 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                       ),
                       const SizedBox(height: 32),
 
-                      // Nút Cập nhật mật khẩu
                       if (_formError case final message? when !isLoading)
                         AuthFormError(message),
                       Container(

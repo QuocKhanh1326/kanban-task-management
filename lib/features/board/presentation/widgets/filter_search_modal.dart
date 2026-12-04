@@ -16,7 +16,6 @@ import '../../domain/entities/board_label.dart';
 import '../../domain/entities/board_member.dart';
 import '../../domain/entities/card_filter_criteria.dart';
 
-// Modal lọc và tìm kiếm thẻ công việc trên bảng Kanban giao diện Light Mode
 class FilterSearchModal extends StatefulWidget {
   final CardFilterCriteria initialCriteria;
   final List<BoardMember> members;
@@ -31,7 +30,6 @@ class FilterSearchModal extends StatefulWidget {
     this.onApply,
   });
 
-  // Phương thức tiện ích hiển thị modal từ dưới lên
   static Future<CardFilterCriteria?> show({
     required BuildContext context,
     required CardFilterCriteria initialCriteria,
@@ -86,7 +84,6 @@ class _FilterSearchModalState extends State<FilterSearchModal> {
     super.dispose();
   }
 
-  // Xử lý debounce 300ms khi gõ từ khóa tìm kiếm
   void _onSearchChanged(String value) {
     setState(() {});
     _debounceTimer?.cancel();
@@ -99,7 +96,6 @@ class _FilterSearchModalState extends State<FilterSearchModal> {
     });
   }
 
-  // Xóa trắng nội dung ô tìm kiếm
   void _clearSearch() {
     _debounceTimer?.cancel();
     _searchController.clear();
@@ -108,7 +104,6 @@ class _FilterSearchModalState extends State<FilterSearchModal> {
     });
   }
 
-  // Bật tắt chọn trạng thái hoàn thành công việc
   void _toggleCompletionStatus(String code) {
     setState(() {
       if (_selectedCompletionStatuses.contains(code)) {
@@ -119,7 +114,6 @@ class _FilterSearchModalState extends State<FilterSearchModal> {
     });
   }
 
-  // Bật tắt chọn người phụ trách trực tiếp
   void _toggleAssignee(String userId) {
     setState(() {
       if (_selectedAssignees.contains(userId)) {
@@ -130,14 +124,12 @@ class _FilterSearchModalState extends State<FilterSearchModal> {
     });
   }
 
-  // Chọn hạn chót công việc
   void _selectDueDate(String due) {
     setState(() {
       _selectedDueDate = due;
     });
   }
 
-  // Đặt lại toàn bộ bộ lọc về trạng thái mặc định
   void _handleReset() {
     _debounceTimer?.cancel();
     _searchController.clear();
@@ -150,7 +142,6 @@ class _FilterSearchModalState extends State<FilterSearchModal> {
     });
   }
 
-  // Áp dụng bộ lọc và đóng modal
   void _handleApply() {
     final finalQuery = _searchController.text.trim();
     final criteria = CardFilterCriteria(
@@ -167,7 +158,6 @@ class _FilterSearchModalState extends State<FilterSearchModal> {
     Navigator.of(context).pop(criteria);
   }
 
-  // Tính số lượng tiêu chí đang hoạt động
   int get _activeFilterCount {
     int count = 0;
     if (_searchController.text.trim().isNotEmpty) count++;
@@ -178,7 +168,6 @@ class _FilterSearchModalState extends State<FilterSearchModal> {
     return count;
   }
 
-  // Mở Bottom Sheet danh sách chọn nhiều người phụ trách
   void _openAssigneePicker() {
     showModalBottomSheet<Set<String>>(
       context: context,

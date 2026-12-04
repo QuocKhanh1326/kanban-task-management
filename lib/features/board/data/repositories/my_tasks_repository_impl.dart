@@ -208,7 +208,6 @@ class MyTasksRepositoryImpl implements MyTasksRepository {
             protected.contains(row['column_id'])) {
           continue;
         }
-        // Chỉ gỡ giao cho tài khoản này; thẻ và quan hệ người khác vẫn thuộc cache bảng.
         await db.delete(
           AppDatabase.tableCardAssignees,
           where: 'card_id = ? AND user_id = ?',

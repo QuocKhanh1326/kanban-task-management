@@ -23,7 +23,6 @@ import '../bloc/attachment_event.dart';
 import '../bloc/attachment_state.dart';
 import 'attachment_preview_dialog.dart';
 
-// Widget hiển thị Khu vực Tệp đính kèm & Ảnh bìa trong Chi tiết Thẻ (AttachmentSectionWidget)
 class AttachmentSectionWidget extends StatefulWidget {
   final String boardId;
   final String cardId;
@@ -224,7 +223,6 @@ class _AttachmentSectionWidgetState extends State<AttachmentSectionWidget> {
     );
   }
 
-  // Mở hộp thoại xem trước ảnh Pinch-to-zoom
   Future<void> _openImagePreview(Attachment item) async {
     final file = _getLocalFileFor(item) ?? await _loadAttachmentFile(item);
     if (file == null || !mounted) return;
@@ -238,7 +236,6 @@ class _AttachmentSectionWidgetState extends State<AttachmentSectionWidget> {
     );
   }
 
-  // Đặt tệp ảnh làm ảnh bìa theo thời hạn URL hiện hành.
   Future<void> _setAttachmentAsCover(Attachment item) async {
     final localFile = _getLocalFileFor(item);
     String coverUrl = _media.displayUrl(item.fileUrl);
@@ -247,10 +244,8 @@ class _AttachmentSectionWidgetState extends State<AttachmentSectionWidget> {
       _media.rememberFile(item.fileUrl, localFile);
     }
 
-    // Hiển thị ảnh bìa ngay lập tức trên giao diện (Optimistic UI)
     widget.onCoverChanged(coverUrl);
 
-    // Sinh URL có thời hạn 10 năm theo hợp đồng hiện hành; URL vẫn có thể hết hạn hoặc bị thu hồi.
     try {
       final repo = context.read<AttachmentBloc>().repository;
       final result = await repo.getSignedUrl(
@@ -291,7 +286,6 @@ class _AttachmentSectionWidgetState extends State<AttachmentSectionWidget> {
     );
   }
 
-  // Tải tệp về máy thông qua Signed URL
   Future<void> _downloadAttachment(Attachment item) async {
     final file = _getLocalFileFor(item) ?? await _loadAttachmentFile(item);
     if (file == null || !mounted) return;
@@ -317,7 +311,6 @@ class _AttachmentSectionWidgetState extends State<AttachmentSectionWidget> {
     );
   }
 
-  // Hộp thoại xác nhận xóa tệp đính kèm
   void _confirmDeleteAttachment(Attachment item) {
     showDialog<void>(
       context: context,
@@ -337,7 +330,6 @@ class _AttachmentSectionWidgetState extends State<AttachmentSectionWidget> {
     );
   }
 
-  // Mở Bottom Sheet phẳng theo mẫu bottom sheet mẫu.jpg (Chụp ảnh & Tệp)
   void _showAttachmentBottomSheet() {
     showModalBottomSheet<void>(
       context: context,

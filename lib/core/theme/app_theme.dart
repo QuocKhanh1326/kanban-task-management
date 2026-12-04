@@ -4,7 +4,6 @@ import 'package:flutter/services.dart';
 import 'app_colors.dart';
 import 'app_typography.dart';
 
-// Hai chủ đề dùng chung cấu trúc, chỉ thay các màu ngữ nghĩa.
 class AppTheme {
   AppTheme._();
 

@@ -1,9 +1,3 @@
-/// Trích xuất chữ cái viết tắt từ họ tên người dùng theo chuẩn Họ + Tên chính.
-/// Ví dụ:
-/// - "Nguyễn Quốc Khanh" -> "NK"
-/// - "Quốc Khanh" -> "QK"
-/// - "Khanh" -> "K"
-/// - Tên rỗng hoặc null -> fallback (mặc định 'U')
 String extractInitials(String? name, {String fallback = 'U'}) {
   if (name == null || name.trim().isEmpty) return fallback;
   final words =

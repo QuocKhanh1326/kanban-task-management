@@ -51,7 +51,6 @@ class AttachmentImageTile extends StatelessWidget {
                 ),
               ),
             ),
-          // Lớp phủ mờ ở đáy ảnh kèm tên, dung lượng và nút 3 chấm dọc
           Positioned(
             left: 0,
             right: 0,

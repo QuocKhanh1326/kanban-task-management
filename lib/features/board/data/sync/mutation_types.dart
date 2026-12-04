@@ -1,20 +1,15 @@
-/// Định nghĩa các loại đột biến thao tác dữ liệu ngoại tuyến trong KBoard.
 enum MutationType {
-  // Tạo bảng cha trước khi đồng bộ cột và thẻ.
   createBoard,
-  // Thao tác Thẻ công việc (Cards)
   createCard,
   updateCard,
   moveCard,
   deleteCard,
 
-  // Thao tác Cột quy trình (Columns)
   createColumn,
   updateColumn,
   moveColumn,
   deleteColumn,
 
-  // Thao tác Nhiệm vụ con (Subtasks)
   createChecklist,
   updateChecklist,
   deleteChecklist,
@@ -22,19 +17,16 @@ enum MutationType {
   updateSubtask,
   deleteSubtask,
 
-  // Thao tác Bình luận (Comments)
   createComment,
   deleteComment,
 
   createLabel,
 
-  // Thao tác Nhãn và Phân công thành viên (Labels & Members)
   addLabel,
   removeLabel,
   assignUser,
   unassignUser;
 
-  /// Chuyển đổi từ chuỗi lưu trong cơ sở dữ liệu sang MutationType an toàn
   static MutationType fromString(String value) {
     final trimmed = value.trim();
     for (final type in MutationType.values) {
@@ -43,7 +35,6 @@ enum MutationType {
       }
     }
 
-    // Hỗ trợ tương thích ngược với các chuỗi viết hoa hoặc dạng snake_case
     final lower = trimmed.toLowerCase();
     switch (lower) {
       case 'create_board':
@@ -99,7 +90,6 @@ enum MutationType {
     }
   }
 
-  /// Chuyển đổi an toàn không ném ngoại lệ
   static MutationType? tryFromString(String? value) {
     if (value == null || value.trim().isEmpty) return null;
     try {
@@ -109,10 +99,8 @@ enum MutationType {
     }
   }
 
-  /// Chuyển đổi sang chuỗi chuẩn lưu trữ vào cơ sở dữ liệu SQLite
   String toDbString() => name;
 
-  /// Kiểm tra xem có phải thao tác tạo mới hay không
   bool get isCreate =>
       this == MutationType.createBoard ||
       this == MutationType.createCard ||
@@ -122,18 +110,15 @@ enum MutationType {
       this == MutationType.createComment ||
       this == MutationType.createLabel;
 
-  /// Kiểm tra xem có phải thao tác cập nhật hay không
   bool get isUpdate =>
       this == MutationType.updateCard ||
       this == MutationType.updateColumn ||
       this == MutationType.updateChecklist ||
       this == MutationType.updateSubtask;
 
-  /// Kiểm tra xem có phải thao tác di chuyển vị trí hay không
   bool get isMove =>
       this == MutationType.moveCard || this == MutationType.moveColumn;
 
-  /// Kiểm tra xem có phải thao tác xóa hay không
   bool get isDelete =>
       this == MutationType.deleteCard ||
       this == MutationType.deleteColumn ||
@@ -142,13 +127,11 @@ enum MutationType {
       this == MutationType.deleteComment;
 }
 
-/// Trạng thái xử lý của một đột biến trong hàng đợi ngoại tuyến
 enum MutationStatus {
   pending,
   syncing,
   failed;
 
-  /// Chuyển đổi từ chuỗi lưu trong CSDL sang MutationStatus
   static MutationStatus fromString(String value) {
     final trimmed = value.trim();
     for (final status in MutationStatus.values) {
@@ -159,7 +142,6 @@ enum MutationStatus {
     return MutationStatus.pending;
   }
 
-  /// Chuyển đổi an toàn không ném ngoại lệ
   static MutationStatus? tryFromString(String? value) {
     if (value == null || value.trim().isEmpty) return null;
     for (final status in MutationStatus.values) {
@@ -170,6 +152,5 @@ enum MutationStatus {
     return null;
   }
 
-  /// Chuyển đổi sang chuỗi chuẩn lưu trữ vào CSDL
   String toDbString() => name;
 }

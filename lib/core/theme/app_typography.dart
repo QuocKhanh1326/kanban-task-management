@@ -1,11 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-// Kiểu chữ Inter kế thừa màu từ chủ đề hoặc ngữ cảnh hiển thị.
 class AppTypography {
   AppTypography._();
 
-  // Tiêu đề chính.
   static TextStyle get h1 => GoogleFonts.inter(
     fontSize: 24,
     fontWeight: FontWeight.bold,
@@ -21,7 +19,6 @@ class AppTypography {
   static TextStyle get h3 =>
       GoogleFonts.inter(fontSize: 16, fontWeight: FontWeight.w600);
 
-  // Nội dung.
   static TextStyle get bodyLarge =>
       GoogleFonts.inter(fontSize: 16, fontWeight: FontWeight.normal);
 
@@ -31,7 +28,6 @@ class AppTypography {
   static TextStyle get bodySmall =>
       GoogleFonts.inter(fontSize: 12, fontWeight: FontWeight.normal);
 
-  // Nhãn thông tin và chú thích.
   static TextStyle get label => GoogleFonts.inter(
     fontSize: 12,
     fontWeight: FontWeight.w600,
@@ -44,7 +40,6 @@ class AppTypography {
     color: Colors.white,
   );
 
-  // Nạp trước các biến thể font Inter thường dùng vào bộ nhớ RAM
   static void preload() {
     try {
       GoogleFonts.inter(fontWeight: FontWeight.bold);

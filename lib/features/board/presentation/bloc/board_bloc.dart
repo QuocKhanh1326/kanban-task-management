@@ -12,7 +12,6 @@ import '../../domain/repositories/board_repository.dart';
 import 'board_event.dart';
 import 'board_state.dart';
 
-// Quản lý danh sách và các thao tác trên bảng Kanban.
 class BoardBloc extends Bloc<BoardEvent, BoardState> {
   final BoardRepository repository;
   StreamSubscription<String?>? _syncSubscription;

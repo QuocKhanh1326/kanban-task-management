@@ -20,7 +20,6 @@ import '../datasources/comment_remote_data_source.dart';
 
 import '../models/comment_model.dart';
 
-// Triển khai CommentRepository với kiến trúc Offline-First (Local 0ms, Delta Sync, Optimistic Write & Mutation Queue)
 class CommentRepositoryImpl implements CommentRepository {
   final CommentRemoteDataSource remoteDataSource;
   final CommentLocalDataSource localDataSource;
@@ -127,7 +126,6 @@ class CommentRepositoryImpl implements CommentRepository {
   @override
   Future<Comment> addComment(String cardId, String content) =>
       AppDatabase.inAccount(() async {
-        // 1. Cấp định danh UUID v4 client-side
         final commentId = UuidService.generate();
         final now = DateTime.now().toUtc();
         String currentUserId = AppDatabase.instance.accountId ?? '';

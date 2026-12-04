@@ -296,7 +296,6 @@ class BoardRepositoryImpl implements BoardRepository {
   static final _memoryMembers = <(String, String), List<BoardMember>>{};
   static int _memoryGeneration = 0;
 
-  /// Xóa toàn bộ bộ nhớ đệm RAM khi đăng xuất hoặc chuyển tài khoản.
   static void clearMemoryCache() {
     _memoryGeneration++;
     _memoryColumns.clear();

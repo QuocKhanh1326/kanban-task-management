@@ -2,7 +2,6 @@ import 'dart:convert';
 
 import 'mutation_types.dart';
 
-// Mô hình dữ liệu Hàng đợi đột biến cục bộ tương thích bảng local_pending_mutations
 class PendingMutationModel {
   final String id;
   final String entityId;
@@ -22,7 +21,6 @@ class PendingMutationModel {
     this.retryCount = 0,
   });
 
-  // Khởi tạo tiện ích nhận Map payload và tự động mã hóa JSON
   factory PendingMutationModel.withPayloadMap({
     required String id,
     required String entityId,
@@ -43,7 +41,6 @@ class PendingMutationModel {
     );
   }
 
-  // Tiện ích giải mã JSON payload an toàn sang Map<String, dynamic>
   Map<String, dynamic> get payloadMap => decodePayload(payload);
 
   static Map<String, dynamic> decodePayload(String payload) {
@@ -58,13 +55,10 @@ class PendingMutationModel {
     return <String, dynamic>{};
   }
 
-  // Tiện ích lấy enum MutationType nếu khớp
   MutationType? get type => MutationType.tryFromString(mutationType);
 
-  // Tiện ích lấy enum MutationStatus
   MutationStatus get mutationStatus => MutationStatus.fromString(status);
 
-  // Khởi tạo từ Map đọc từ SQLite cục bộ (local_pending_mutations)
   factory PendingMutationModel.fromLocalMap(Map<String, dynamic> map) {
     return PendingMutationModel(
       id: map['id'] as String? ?? '',
@@ -79,7 +73,6 @@ class PendingMutationModel {
     );
   }
 
-  // Chuyển đổi sang Map để lưu trữ vào SQLite cục bộ (local_pending_mutations)
   Map<String, dynamic> toLocalMap() {
     return {
       'id': id,
@@ -92,7 +85,6 @@ class PendingMutationModel {
     };
   }
 
-  // Tạo bản sao với các thuộc tính được thay thế
   PendingMutationModel copyWith({
     String? id,
     String? entityId,
@@ -113,7 +105,6 @@ class PendingMutationModel {
     );
   }
 
-  // Tạo bản sao với payload mới được mã hóa từ Map
   PendingMutationModel copyWithPayloadMap(Map<String, dynamic> newPayloadMap) {
     return copyWith(payload: jsonEncode(newPayloadMap));
   }

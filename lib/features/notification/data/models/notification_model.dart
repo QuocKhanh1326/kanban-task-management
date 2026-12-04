@@ -1,6 +1,5 @@
 import '../../domain/entities/app_notification.dart';
 
-// Ánh xạ payload máy chủ sang thực thể thông báo.
 class NotificationModel extends AppNotification {
   const NotificationModel({
     required super.id,

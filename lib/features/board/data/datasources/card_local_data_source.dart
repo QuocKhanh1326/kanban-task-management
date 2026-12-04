@@ -10,16 +10,12 @@ import 'package:taks_management_kanban/features/board/data/models/column_model.d
 import 'package:taks_management_kanban/features/board/data/models/label_model.dart';
 import 'package:taks_management_kanban/features/board/data/models/subtask_model.dart';
 
-/// Giao diện nguồn dữ liệu cục bộ quản lý Cột, Thẻ và các thực thể con (subtasks, labels, assignees)
 abstract class CardLocalDataSource {
-  /// Đọc riêng dữ liệu thứ tự, không nạp các quan hệ con của thẻ.
   Future<List<CardModel>> getCardsForOrdering(String boardId, String columnId);
 
-  /// Khởi tạo factory trỏ tới lớp cài đặt mặc định
   factory CardLocalDataSource({Database? database, AppDatabase? appDatabase}) =
       CardLocalDataSourceImpl;
 
-  /// Lấy danh sách cột theo boardId, sắp xếp theo position tăng dần
   Future<List<ColumnModel>> getColumns(
     String boardId, {
     bool includeArchived = false,
@@ -27,45 +23,35 @@ abstract class CardLocalDataSource {
 
   Future<ColumnModel> getColumnById(String id);
 
-  /// Lưu danh sách cột theo boardId vào SQLite (bọc transaction, upsert an toàn)
   Future<void> saveColumns(String boardId, List<ColumnModel> columns);
 
-  /// Lưu hoặc cập nhật một cột vào SQLite
   Future<void> saveColumn(ColumnModel column);
 
   Future<void> updateColumnTitle(String id, String title);
   Future<void> setColumnArchived(String id, bool isArchived);
   Future<void> updateColumnPosition(String id, double position);
 
-  /// Xóa cột theo id (kích hoạt ON DELETE CASCADE tự động dọn sạch các thẻ thuộc cột)
   Future<void> deleteColumn(String id);
 
-  /// Lấy danh sách thẻ thuộc bảng kèm đầy đủ subtasks, labels, assignees và số lượng đếm
   Future<List<CardModel>> getCards(String boardId);
 
   Future<List<CardModel>> getAssignedCards(String userId);
 
-  /// Lấy chi tiết một thẻ theo id kèm đầy đủ các thực thể con
   Future<CardModel?> getCardById(String cardId);
 
-  /// Lưu danh sách thẻ thuộc bảng vào SQLite (bọc transaction, upsert an toàn và đồng bộ thực thể con)
   Future<void> saveCards(String boardId, List<CardModel> cards);
 
-  /// Lưu hoặc cập nhật một thẻ vào SQLite kèm đồng bộ subtasks, labels, assignees
   Future<void> saveCard(CardModel card);
 
-  /// Cập nhật nhanh vị trí và cột của thẻ (thực thi 0ms cho thao tác kéo thả)
   Future<void> updateCardPosition(
     String cardId,
     String targetColumnId,
     double newPosition,
   );
 
-  /// Xóa thẻ theo id (kích hoạt ON DELETE CASCADE tự động dọn sạch subtasks, labels, assignees, comments)
   Future<void> deleteCard(String cardId);
 }
 
-/// Triển khai CardLocalDataSource trực tiếp trên cơ sở dữ liệu SQLite cục bộ
 class CardLocalDataSourceImpl implements CardLocalDataSource {
   @override
   Future<List<CardModel>> getCardsForOrdering(
@@ -115,7 +101,6 @@ class CardLocalDataSourceImpl implements CardLocalDataSource {
     bool includeArchived = false,
   }) async {
     final db = await _db;
-    // Đếm số lượng thẻ thuộc từng cột để nạp vào thuộc tính cardsCount
     final results = await db.rawQuery(
       '''
       SELECT 
@@ -291,7 +276,6 @@ class CardLocalDataSourceImpl implements CardLocalDataSource {
     );
   }
 
-  /// Nạp đầy đủ các quan hệ con (subtasks, labels, assignees, counts) cho danh sách thẻ
   Future<List<CardModel>> _hydrateCards(
     DatabaseExecutor db,
     List<Map<String, dynamic>> cardRows,
@@ -301,7 +285,6 @@ class CardLocalDataSourceImpl implements CardLocalDataSource {
     final cardIds = cardRows.map((r) => r['id'] as String).toList();
     final placeholders = List.filled(cardIds.length, '?').join(',');
 
-    // 1. Nạp danh sách subtasks theo thứ tự position ASC
     final subtaskRows = await db.rawQuery('''
       SELECT * FROM ${AppDatabase.tableSubtasks}
       WHERE card_id IN ($placeholders)
@@ -314,7 +297,6 @@ class CardLocalDataSourceImpl implements CardLocalDataSource {
       subtasksByCard.putIfAbsent(subtask.cardId, () => []).add(subtask);
     }
 
-    // 2. Nạp danh sách nhãn phân loại qua bảng trung gian local_card_labels
     final labelRows = await db.rawQuery('''
       SELECT cl.card_id, l.*
       FROM ${AppDatabase.tableLabels} l
@@ -330,7 +312,6 @@ class CardLocalDataSourceImpl implements CardLocalDataSource {
       labelsByCard.putIfAbsent(cardId, () => []).add(label);
     }
 
-    // 3. Nạp danh sách người phụ trách qua bảng local_card_assignees và local_profiles
     final assigneeRows = await db.rawQuery('''
       SELECT 
         ca.card_id,
@@ -359,7 +340,6 @@ class CardLocalDataSourceImpl implements CardLocalDataSource {
       });
     }
 
-    // 4. Đếm số lượng bình luận
     final commentCountRows = await db.rawQuery('''
       SELECT card_id, COUNT(*) AS count
       FROM ${AppDatabase.tableComments}
@@ -374,7 +354,6 @@ class CardLocalDataSourceImpl implements CardLocalDataSource {
       commentsCountByCard[cardId] = count;
     }
 
-    // 5. Đếm số lượng tệp đính kèm
     final attachmentCountRows = await db.rawQuery('''
       SELECT card_id, COUNT(*) AS count
       FROM ${AppDatabase.tableAttachments}
@@ -389,7 +368,6 @@ class CardLocalDataSourceImpl implements CardLocalDataSource {
       attachmentsCountByCard[cardId] = count;
     }
 
-    // 6. Ghép thành CardModel hoàn chỉnh
     final List<CardModel> cards = [];
     for (final cardRow in cardRows) {
       final baseCard = CardModel.fromLocalMap(cardRow);
@@ -424,7 +402,6 @@ class CardLocalDataSourceImpl implements CardLocalDataSource {
     return cards;
   }
 
-  /// Lưu một thẻ và các thực thể con phụ thuộc trong transaction
   void _addCardToBatch(Batch batch, CardModel card, {String? defaultBoardId}) {
     final cardMap = card.toLocalMap();
     if ((cardMap['board_id'] as String?)?.isEmpty ?? true) {
@@ -433,10 +410,8 @@ class CardLocalDataSourceImpl implements CardLocalDataSource {
       }
     }
 
-    // 1. Lưu bản ghi thẻ vào local_cards (dùng upsert để không kích hoạt ON DELETE CASCADE)
     _addUpsertToBatch(batch, AppDatabase.tableCards, cardMap);
 
-    // 2. Lưu danh sách nhiệm vụ con vào local_subtasks
     batch.delete(
       AppDatabase.tableSubtasks,
       where: 'card_id = ?',
@@ -451,7 +426,6 @@ class CardLocalDataSourceImpl implements CardLocalDataSource {
       batch.insert(AppDatabase.tableSubtasks, subtaskMap);
     }
 
-    // 3. Lưu danh sách nhãn vào local_card_labels và local_labels
     batch.delete(
       AppDatabase.tableCardLabels,
       where: 'card_id = ?',
@@ -466,7 +440,6 @@ class CardLocalDataSourceImpl implements CardLocalDataSource {
             : (defaultBoardId ?? '');
       }
 
-      // Cập nhật tại chỗ để không kích hoạt xóa quan hệ nhãn của thẻ khác.
       _addUpsertToBatch(batch, AppDatabase.tableLabels, labelMap);
 
       batch.insert(AppDatabase.tableCardLabels, {
@@ -476,7 +449,6 @@ class CardLocalDataSourceImpl implements CardLocalDataSource {
       });
     }
 
-    // 4. Lưu danh sách người phụ trách vào local_card_assignees và local_profiles
     batch.delete(
       AppDatabase.tableCardAssignees,
       where: 'card_id = ?',
@@ -491,7 +463,6 @@ class CardLocalDataSourceImpl implements CardLocalDataSource {
             (assignee['avatar'] ?? assignee['avatar_url']) as String?;
         final email = assignee['email'] as String?;
 
-        // Đảm bảo hồ sơ người dùng tồn tại trong local_profiles
         addLocalProfileToBatch(batch, {
           'id': userId,
           'full_name': name,
@@ -519,8 +490,6 @@ class CardLocalDataSourceImpl implements CardLocalDataSource {
     batch.update(table, values, where: 'id = ?', whereArgs: [values['id']]);
   }
 
-  /// Trợ giúp Upsert an toàn (Update -> nếu không có dòng nào thì Insert)
-  /// Tránh dùng ConflictAlgorithm.replace làm kích hoạt lệnh DELETE ngầm và ON DELETE CASCADE phá hủy dữ liệu con
   Future<void> _upsertRow(
     DatabaseExecutor executor,
     String table,

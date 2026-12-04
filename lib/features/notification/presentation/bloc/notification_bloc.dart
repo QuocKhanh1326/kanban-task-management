@@ -8,7 +8,6 @@ import '../../domain/repositories/notification_repository.dart';
 import 'notification_event.dart';
 import 'notification_state.dart';
 
-// Sở hữu danh sách và một đăng ký thông báo theo tài khoản.
 class NotificationBloc extends Bloc<NotificationEvent, NotificationState> {
   final NotificationRepository repository;
   NotificationSubscription? _subscription;

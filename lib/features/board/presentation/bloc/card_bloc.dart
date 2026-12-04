@@ -12,7 +12,6 @@ import '../../domain/repositories/card_repository.dart';
 import 'card_event.dart';
 import 'card_state.dart';
 
-// BLoC quản lý danh sách thẻ, tạo thẻ nhanh, cơ chế kéo thả Optimistic UI và Realtime WebSocket
 class CardBloc extends Bloc<CardEvent, CardState> {
   final CardRepository repository;
 
@@ -56,7 +55,6 @@ class CardBloc extends Bloc<CardEvent, CardState> {
     Emitter<CardState> emit,
   ) async {
     _boardId = event.boardId;
-    // Nếu người dùng đang giữ tay kéo thẻ và nhận yêu cầu silent refresh từ Realtime, hoãn lại
     if (event.silent && _isDragging) {
       _hasPendingSync = true;
       _pendingBoardId = event.boardId;
@@ -104,7 +102,6 @@ class CardBloc extends Bloc<CardEvent, CardState> {
     Emitter<CardState> emit,
   ) {
     _isDragging = event.isDragging;
-    // Khi người dùng thả tay và có yêu cầu đồng bộ bị hoãn, thực hiện tải bù ngay lập tức
     if (!_isDragging && _hasPendingSync && _pendingBoardId != null) {
       final boardId = _pendingBoardId!;
       _hasPendingSync = false;
@@ -220,7 +217,6 @@ class CardBloc extends Bloc<CardEvent, CardState> {
     final currentState = state;
     _loadVersion++;
     if (currentState is CardLoaded) {
-      // 1. Optimistic UI Update: Cập nhật thông tin thẻ trong danh sách nội bộ tức thì
       final updatedCards = currentState.cards.map((c) {
         if (c.id == event.card.id) {
           return event.base == null
@@ -231,7 +227,6 @@ class CardBloc extends Bloc<CardEvent, CardState> {
       }).toList();
       emit(CardLoaded(updatedCards));
 
-      // 2. Gửi request cập nhật lên cơ sở dữ liệu Supabase
       try {
         if (event.base == null) {
           await repository.updateCard(event.card);

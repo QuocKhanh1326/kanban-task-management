@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import '../../../../core/errors/failures.dart';
 import '../validation/auth_validators.dart';
 
-// Hộp thoại đổi mật khẩu tài khoản
 class ChangePasswordDialog extends StatefulWidget {
   const ChangePasswordDialog({
     super.key,
@@ -14,7 +13,6 @@ class ChangePasswordDialog extends StatefulWidget {
   final Future<void> Function(String current, String next) onSave;
   final String submitLabel;
 
-  // Phuong thuc tien ich mo Modal Bottom Sheet
   static Future<bool?> show(
     BuildContext context, {
     required Future<void> Function(String current, String next) onSave,
@@ -34,7 +32,6 @@ class ChangePasswordDialog extends StatefulWidget {
   State<ChangePasswordDialog> createState() => _ChangePasswordDialogState();
 }
 
-// Biet danh tuong thich cho widget Bottom Sheet
 typedef ChangePasswordBottomSheet = ChangePasswordDialog;
 
 class _ChangePasswordDialogState extends State<ChangePasswordDialog> {
@@ -113,7 +110,6 @@ class _ChangePasswordDialogState extends State<ChangePasswordDialog> {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    // Thanh keo tren dau (Drag handle - rong, bo tron dung nhu anh)
                     Center(
                       child: Container(
                         width: 48,
@@ -126,7 +122,6 @@ class _ChangePasswordDialogState extends State<ChangePasswordDialog> {
                       ),
                     ),
 
-                    // Tiêu đề và nút đóng
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
@@ -161,7 +156,6 @@ class _ChangePasswordDialogState extends State<ChangePasswordDialog> {
                     ),
                     const SizedBox(height: 16),
 
-                    // Mật khẩu hiện tại
                     Text(
                       'Mật khẩu hiện tại',
                       style: TextStyle(
@@ -224,7 +218,6 @@ class _ChangePasswordDialogState extends State<ChangePasswordDialog> {
                     ),
                     const SizedBox(height: 14),
 
-                    // Mật khẩu mới
                     Text(
                       'Mật khẩu mới',
                       style: TextStyle(
@@ -286,7 +279,6 @@ class _ChangePasswordDialogState extends State<ChangePasswordDialog> {
                     ),
                     const SizedBox(height: 14),
 
-                    // Xác nhận mật khẩu mới
                     Text(
                       'Xác nhận mật khẩu mới',
                       style: TextStyle(
@@ -389,7 +381,6 @@ class _ChangePasswordDialogState extends State<ChangePasswordDialog> {
 
                     const SizedBox(height: 24),
 
-                    // Nút hủy và cập nhật mật khẩu
                     Row(
                       children: [
                         Expanded(

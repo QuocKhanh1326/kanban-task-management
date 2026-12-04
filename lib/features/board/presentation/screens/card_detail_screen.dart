@@ -24,7 +24,6 @@ import '../../../attachment/presentation/widgets/attachment_section_widget.dart'
 import '../../../comment/presentation/bloc/comment_bloc.dart';
 import '../../../comment/presentation/bloc/comment_event.dart';
 
-// Màn hình Chi tiết Thẻ công việc (CardDetailScreen) toàn màn hình chuẩn Dark Mode
 class CardDetailScreen extends StatefulWidget {
   final KanbanCard card;
   final String boardTitle;
@@ -88,10 +87,8 @@ class _CardDetailScreenState extends State<CardDetailScreen> {
   }
 
   bool get _canWrite => !_unavailable && _hasWritePermission;
-  // Quản lý trạng thái Tệp đính kèm và Ảnh bìa (AttachmentBloc)
   late AttachmentBloc _attachmentBloc;
 
-  // Quản lý trạng thái Luồng thảo luận và Hoạt động (CommentBloc)
   late CommentBloc _commentBloc;
 
   @override
@@ -105,11 +102,9 @@ class _CardDetailScreenState extends State<CardDetailScreen> {
         if (mounted) _handleCardState(cards.state);
       });
     } catch (_) {
-      // Màn hình có thể dùng riêng với callback do bên gọi quản lý.
     }
     _attachmentBloc = widget.attachmentBloc;
     _commentBloc = widget.commentBloc;
-    // Khởi tạo danh sách công việc phụ, người phụ trách
     _currentMembers = List.from(widget.members);
 
     if (!widget.publicView) _loadMembersIfNeeded();
@@ -150,7 +145,6 @@ class _CardDetailScreenState extends State<CardDetailScreen> {
     dismissScreenSnackBars(context);
     final route = ModalRoute.of(context);
     if (route != null && route.isActive) {
-      // Chỉ đóng các hộp sửa bên trên; người dùng tự rời màn hình thẻ đã mất.
       Navigator.of(context).popUntil((candidate) => candidate == route);
     }
   }
@@ -292,7 +286,6 @@ class _CardDetailScreenState extends State<CardDetailScreen> {
                 },
                 leading: SliverMainAxisGroup(
                   slivers: [
-                    // Ảnh bìa thẻ công việc (Cover Banner)
                     if (_currentCard.coverUrl != null &&
                         _currentCard.coverUrl!.isNotEmpty) ...[
                       SliverToBoxAdapter(

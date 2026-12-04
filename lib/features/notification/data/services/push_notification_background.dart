@@ -7,7 +7,6 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
 import 'notification_content.dart';
 
-// Hàm xử lý thông báo nhận được khi ứng dụng đang chạy nền hoặc bị tắt hoàn toàn
 @pragma('vm:entry-point')
 Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   try {
@@ -15,7 +14,6 @@ Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
       await Firebase.initializeApp();
     }
 
-    // FCM đã hiển thị thông báo có notification khi app ở nền.
     if (message.notification != null) return;
     final data = message.data;
     final title =

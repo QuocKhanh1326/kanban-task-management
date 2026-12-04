@@ -4,7 +4,6 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 
-// Hộp thoại xem trước ảnh phóng to thu nhỏ (Pinch-to-zoom Image Preview)
 class AttachmentPreviewDialog extends StatelessWidget {
   final String imageUrl;
   final String fileName;
@@ -21,7 +20,6 @@ class AttachmentPreviewDialog extends StatelessWidget {
     this.onDownload,
   });
 
-  // Hàm tiện ích hiển thị hộp thoại xem trước toàn màn hình
   static Future<void> show({
     required BuildContext context,
     required String imageUrl,
@@ -61,7 +59,6 @@ class AttachmentPreviewDialog extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            // Thanh tiêu đề và các nút thao tác
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
               color: Theme.of(context).colorScheme.surface,
@@ -139,7 +136,6 @@ class AttachmentPreviewDialog extends StatelessWidget {
               ),
             ),
 
-            // Khu vực phóng to thu nhỏ ảnh bằng InteractiveViewer
             Flexible(
               child: Container(
                 constraints: const BoxConstraints(
@@ -211,7 +207,6 @@ class AttachmentPreviewDialog extends StatelessWidget {
               ),
             ),
 
-            // Gợi ý cử chỉ Pinch-to-zoom phía dưới
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
               color: Theme.of(context).colorScheme.surface,

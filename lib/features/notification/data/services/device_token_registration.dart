@@ -1,5 +1,4 @@
 // ignore_for_file: deprecated_member_use
-// Giữ hợp đồng token FCM hiện có; API register mới trả FID, chưa đổi phía gửi.
 import 'dart:async';
 import 'dart:io' show Platform;
 
@@ -9,7 +8,6 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../repositories/device_token_repository.dart';
 
-// Tuần tự hóa liên kết token; không giữ callback phiên cũ sau đổi tài khoản.
 class DeviceTokenRegistration {
   final FirebaseMessaging? Function() messaging;
   final DeviceTokenRepository Function(SupabaseClient?) repository;
@@ -137,7 +135,6 @@ class DeviceTokenRegistration {
         await _tokenWrites;
         await remove?.call();
       } catch (_) {
-        // RLS hoặc mất mạng có thể khiến liên kết máy chủ chưa được gỡ.
       } finally {
         if (generation == _tokenGeneration && _account == null) {
           try {

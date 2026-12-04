@@ -34,7 +34,6 @@ class _AttachmentSourceSheetState extends State<AttachmentSourceSheet> {
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
-            // Mục 1: Chụp ảnh
             InkWell(
               onTap: () async {
                 if (_error != null) setState(() => _error = null);
@@ -79,7 +78,6 @@ class _AttachmentSourceSheetState extends State<AttachmentSourceSheet> {
                 ),
               ),
             ),
-            // Mục 2: Tệp
             InkWell(
               onTap: () async {
                 if (_error != null) setState(() => _error = null);

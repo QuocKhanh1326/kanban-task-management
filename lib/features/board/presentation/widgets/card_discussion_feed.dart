@@ -144,7 +144,6 @@ class _CardDiscussionFeedState extends State<CardDiscussionFeed> {
       final canDelete = comment.userId == currentUserId || isOwner;
       final hasAvatar = comment.userAvatar?.trim().isNotEmpty == true;
       final avatar = widget.currentUserAvatar?.trim();
-      // Ảnh vừa đổi trong hồ sơ được ưu tiên hơn ảnh còn trong bộ nhớ đệm.
       final displayed =
           canEdit &&
               avatar != null &&
@@ -256,7 +255,6 @@ class _CardDiscussionFeedState extends State<CardDiscussionFeed> {
   }
 }
 
-// Lớp đóng gói phần tử trong luồng hội thoại kết hợp bình luận và nhật ký
 class _FeedItem {
   final DateTime createdAt;
   final Comment? comment;
@@ -270,6 +268,3 @@ class _FeedItem {
     : createdAt = activityLog!.createdAt,
       comment = null;
 }
-
-// Thanh nhập bình luận ghim đáy (Sticky Bottom Comment Bar)
-// Lắng nghe viewInsets độc lập để không rebuild toàn bộ CardDetailScreen

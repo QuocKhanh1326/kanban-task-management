@@ -14,7 +14,6 @@ import '../bloc/auth_state.dart';
 import '../widgets/auth_text_field.dart';
 import 'reset_password_screen.dart';
 
-// Màn hình Quên mật khẩu và xác minh mã OTP
 class ForgotPasswordScreen extends StatefulWidget {
   const ForgotPasswordScreen({super.key});
 

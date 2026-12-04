@@ -21,7 +21,6 @@ class CardSubtask {
     this.updatedAt,
   });
 
-  // Tạo bản sao đối tượng với các thuộc tính cập nhật linh hoạt
   CardSubtask copyWith({
     String? id,
     String? cardId,

@@ -37,7 +37,6 @@ class AttachmentSectionBody extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Tiêu đề khu vực Tệp đính kèm kèm nút dấu + bên phải mở Bottom Sheet
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
@@ -91,7 +90,6 @@ class AttachmentSectionBody extends StatelessWidget {
             ),
             const SizedBox(height: 8),
 
-            // Thanh tiến độ tải lên tệp
             if (showLoadingBar) ...[
               ClipRRect(
                 borderRadius: BorderRadius.circular(4),

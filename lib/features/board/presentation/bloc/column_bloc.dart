@@ -13,7 +13,6 @@ import '../../domain/repositories/column_repository.dart';
 import 'column_event.dart';
 import 'column_state.dart';
 
-// BLoC quản lý danh sách và thao tác CRUD trên các cột trạng thái của Board
 class ColumnBloc extends Bloc<ColumnEvent, ColumnState> {
   final ColumnRepository repository;
   StreamSubscription<String?>? _syncSubscription;

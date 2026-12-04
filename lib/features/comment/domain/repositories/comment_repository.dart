@@ -1,7 +1,6 @@
 import '../entities/comment.dart';
 import '../entities/activity_log.dart';
 
-// Giao diện Repository quản lý bình luận và nhật ký hoạt động
 abstract class CommentRepository {
   Future<List<Comment>> getComments(String cardId);
 
@@ -19,7 +18,6 @@ abstract class CommentRepository {
   Future<void> unsubscribeCardChannel(CommentSubscription channel);
 }
 
-/// Quyền sở hữu một đăng ký; các lượt hủy dùng chung một Future.
 class CommentSubscription {
   final Future<void> Function() _cancel;
   Future<void>? _cancellation;

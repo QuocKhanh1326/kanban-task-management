@@ -2,22 +2,18 @@ import 'package:flutter/foundation.dart';
 
 import '../../domain/entities/app_notification.dart';
 
-// Các trạng thái của NotificationBloc
 abstract class NotificationState {
   const NotificationState();
 }
 
-// Trạng thái khởi tạo ban đầu
 class NotificationInitial extends NotificationState {
   const NotificationInitial();
 }
 
-// Trạng thái đang tải dữ liệu thông báo
 class NotificationLoading extends NotificationState {
   const NotificationLoading();
 }
 
-// Trạng thái đã tải thành công danh sách thông báo
 class NotificationLoaded extends NotificationState {
   final List<AppNotification> notifications;
   final List<AppNotification> filteredNotifications;
@@ -37,7 +33,6 @@ class NotificationLoaded extends NotificationState {
            filteredNotifications ??
            filterNotifications(notifications, currentFilter);
 
-  // Bộ lọc danh mục thông báo theo tab
   static List<AppNotification> filterNotifications(
     List<AppNotification> items,
     String filter,
@@ -86,7 +81,6 @@ class NotificationLoaded extends NotificationState {
   );
 }
 
-// Trạng thái phát sinh lỗi khi xử lý thông báo
 class NotificationError extends NotificationState {
   final String message;
 

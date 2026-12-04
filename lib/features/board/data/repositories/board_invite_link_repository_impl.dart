@@ -43,7 +43,6 @@ class BoardInviteLinkRepositoryImpl implements BoardInviteLinkRepository {
         );
       }
       final request = client.rpc(function, params: parameters);
-      // Giữ quyền của phiên đã bấm xác nhận, không mượn phiên mới khi đổi tài khoản.
       final data =
           await (session == null
                   ? request

@@ -61,7 +61,6 @@ class BoardDetailHeader extends StatelessWidget implements PreferredSizeWidget {
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             child: Row(
               children: [
-                // Nút quay lại (Back)
                 InkWell(
                   borderRadius: BorderRadius.circular(10),
                   onTap: onBack ?? () => Navigator.of(context).pop(),
@@ -76,7 +75,6 @@ class BoardDetailHeader extends StatelessWidget implements PreferredSizeWidget {
                 ),
                 const SizedBox(width: 4),
 
-                // Tiêu đề bảng & Hàng thành viên / Nút mời
                 Expanded(
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
@@ -95,7 +93,6 @@ class BoardDetailHeader extends StatelessWidget implements PreferredSizeWidget {
                       const SizedBox(height: 2),
                       Row(
                         children: [
-                          // Danh sách Avatar thành viên với khoảng cách rõ ràng
                           if (members.isNotEmpty)
                             Row(
                               mainAxisSize: MainAxisSize.min,
@@ -193,7 +190,6 @@ class BoardDetailHeader extends StatelessWidget implements PreferredSizeWidget {
                   ),
                 ),
 
-                // Nút icon góc phải: Quản lý nhãn của bảng
                 if (onLabels != null)
                   InkWell(
                     borderRadius: BorderRadius.circular(10),
@@ -233,7 +229,6 @@ class BoardDetailHeader extends StatelessWidget implements PreferredSizeWidget {
                     ),
                   ),
 
-                // Nút icon góc phải: Bộ lọc (Filter)
                 InkWell(
                   borderRadius: BorderRadius.circular(10),
                   onTap: onFilter,

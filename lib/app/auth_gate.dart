@@ -17,7 +17,6 @@ import 'navigation/app_navigation.dart';
 import 'board_invite_link_inbox.dart';
 import 'board_invite_link_scope.dart';
 
-// Cổng kiểm soát điều hướng phiên đăng nhập và lắng nghe sự kiện phục hồi
 class AuthGate extends StatefulWidget {
   const AuthGate({super.key});
 
@@ -167,7 +166,6 @@ class _AuthGateState extends State<AuthGate> {
             current is AuthInitial,
         builder: (context, state) {
           if (state is AuthAuthenticated && state.user.id == _displayAccount) {
-            // Đã xác thực thành công -> Điều hướng vào Dashboard chính
             final dashboard = DashboardScreen(
               key: ValueKey(state.user.id),
               currentUserId: state.user.id,
@@ -186,7 +184,6 @@ class _AuthGateState extends State<AuthGate> {
                   );
           }
 
-          // Mặc định hiển thị màn hình Đăng nhập
           return const LoginScreen();
         },
       ),

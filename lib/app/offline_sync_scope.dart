@@ -6,7 +6,6 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../features/board/data/repositories/board_repository_impl.dart';
 import '../features/board/data/sync/offline_sync_worker.dart';
 
-/// Gắn vòng đời đồng bộ vào ứng dụng; không chạy bộ lập lịch nền của hệ điều hành.
 class OfflineSyncScope extends StatefulWidget {
   final OfflineSyncWorker worker;
   final SupabaseClient client;
@@ -103,7 +102,6 @@ class _OfflineSyncScopeState extends State<OfflineSyncScope>
         generation == _generation &&
         identical(_channel, channel) &&
         _account == account;
-    // Đăng ký theo schema để bảng chưa bật publication không làm hỏng cả kênh.
     const tables = {
       'boards',
       'board_members',

@@ -8,7 +8,6 @@ import '../../../../core/services/offline_sync_events.dart';
 import 'pending_mutation_model.dart';
 import 'mutation_queue_local_data_source.dart';
 
-/// Một lượt gửi tại một thời điểm, dùng chung hợp đồng nhận lệnh với Repository.
 class OfflineSyncWorker {
   final MutationQueueLocalDataSource queue;
   final Future<void> Function(PendingMutationModel) send;
@@ -81,7 +80,6 @@ class OfflineSyncWorker {
     if (accountChanges != null) {
       _subscriptions.add(
         accountChanges!.listen((_) {
-          // Không reset lệnh đang gửi khi chỉ làm mới token cùng tài khoản.
           request();
         }, onError: (Object _) {}),
       );
@@ -104,7 +102,6 @@ class OfflineSyncWorker {
     });
   }
 
-  /// Giao diện nhận lượt đối soát hiện hành, không chờ các lượt được nối thêm.
   Future<void> refresh() async {
     final account = accountId();
     if (_disposed || account == null) return;

@@ -28,7 +28,6 @@ import '../../../notification/presentation/screens/notification_screen.dart';
 
 enum _BoardAction { edit, archive, delete }
 
-// Màn hình chính hiển thị danh sách bảng công việc
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({
     super.key,
@@ -52,7 +51,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
   bool _isNavigating = false;
   late final TextEditingController _searchController;
 
-  // Safe Accessor đọc số lượng thông báo chưa đọc, chống crash trong các widget test cũ
   int _getUnreadNotificationCount(BuildContext context) {
     try {
       final state = context.watch<NotificationBloc>().state;
@@ -65,7 +63,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
     return 0;
   }
 
-  // Chuyển sang tab Trung tâm Thông báo trên thanh điều hướng đáy
   void _navigateToNotifications() {
     _selectNav(2);
   }
@@ -220,7 +217,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       bottom: false,
                       child: Stack(
                         children: [
-                          // Luồng nội dung cuộn chính
                           RefreshIndicator(
                             onRefresh: () async {
                               context.read<BoardBloc>().add(
@@ -234,7 +230,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
                             child: CustomScrollView(
                               physics: const AlwaysScrollableScrollPhysics(),
                               slivers: [
-                                // Tiêu đề bảng việc và các thao tác tìm kiếm, thông báo.
                                 SliverToBoxAdapter(
                                   child: DashboardHeader(
                                     isSearching: _isSearching,
@@ -274,7 +269,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                   ),
                                 ),
 
-                                // 2. Main Content tu BLoC
                                 BlocBuilder<BoardBloc, BoardState>(
                                   builder: (context, state) =>
                                       DashboardBoardList(

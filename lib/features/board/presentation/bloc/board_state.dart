@@ -2,22 +2,18 @@ import 'package:flutter/foundation.dart';
 
 import '../../domain/entities/board.dart';
 
-// Các trạng thái phản hồi từ BoardBloc
 abstract class BoardState {
   const BoardState();
 }
 
-// Trạng thái khởi tạo
 class BoardInitial extends BoardState {
   const BoardInitial();
 }
 
-// Đang xử lý tác vụ mạng
 class BoardLoading extends BoardState {
   const BoardLoading();
 }
 
-// Đã tải danh sách bảng thành công
 class BoardLoaded extends BoardState {
   final List<Board> boards;
   final Board? newlyCreatedBoard;
@@ -50,7 +46,6 @@ class BoardLoaded extends BoardState {
   );
 }
 
-// Lỗi xảy ra khi thao tác bảng
 class BoardFailureState extends BoardState {
   final String message;
 

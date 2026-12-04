@@ -16,7 +16,6 @@ import '../../../../core/widgets/kanban_logo.dart';
 import 'forgot_password_screen.dart';
 import 'signup_screen.dart';
 
-// Màn hình Đăng nhập
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
 
@@ -98,7 +97,6 @@ class _LoginScreenState extends State<LoginScreen> {
                     mainAxisAlignment: MainAxisAlignment.center,
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      // Tiêu đề Logo và Thương hiệu
                       const Center(child: KanbanLogo(size: 64)),
                       const SizedBox(height: 16),
                       Text(
@@ -121,7 +119,6 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                       const SizedBox(height: 36),
 
-                      // Ô nhập Email
                       AuthTextField(
                         controller: _emailController,
                         label: 'Email',
@@ -146,7 +143,6 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                       const SizedBox(height: 18),
 
-                      // Ô nhập Mật khẩu
                       AuthPasswordField(
                         controller: _passwordController,
                         label: 'MẬT KHẨU',
@@ -175,7 +171,6 @@ class _LoginScreenState extends State<LoginScreen> {
                         AuthFormError(message),
                       const SizedBox(height: 24),
 
-                      // Nút Đăng nhập chính
                       Container(
                         height: 52,
                         decoration: BoxDecoration(
@@ -237,7 +232,6 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                       const SizedBox(height: 28),
 
-                      // Thanh ngăn cách "HOẶC TIẾP TỤC VỚI"
                       Row(
                         children: [
                           Expanded(
@@ -271,7 +265,6 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                       const SizedBox(height: 20),
 
-                      // Các phương thức đăng nhập đã bật.
                       Row(
                         children: [
                           Expanded(
@@ -328,7 +321,6 @@ class _LoginScreenState extends State<LoginScreen> {
                       ],
                       const SizedBox(height: 32),
 
-                      // Liên kết chuyển sang Đăng ký
                       Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [

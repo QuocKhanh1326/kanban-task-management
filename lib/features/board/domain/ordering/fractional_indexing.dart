@@ -1,9 +1,6 @@
-// Phép tính vị trí thẻ và cột Kanban bằng chỉ số phân số.
 class FractionalIndexing {
-  // Khoảng cách vị trí mặc định giữa hai thẻ liên tiếp (2^16 = 65536)
   static const double defaultStep = 65536.0;
 
-  /// Chỉ lập lại thứ tự khi vị trí chèn không còn nằm trong khe số hợp lệ.
   static List<PositionAssignment> planInsertion(
     List<PositionAssignment> positions, {
     required String movedId,
@@ -43,7 +40,6 @@ class FractionalIndexing {
     ];
   }
 
-  /// Danh sách vị trí phải có thứ tự; chỉ số chèn được tính sau khi loại phần tử đang kéo.
   static double calculateInsertionPosition(
     List<double> orderedPositions,
     int index,
@@ -63,22 +59,18 @@ class FractionalIndexing {
     );
   }
 
-  // Tính vị trí cho thẻ đầu tiên được thêm vào cột rỗng
   static double calculateFirstPosition() {
     return defaultStep;
   }
 
-  // Tính vị trí khi thêm thẻ vào cuối danh sách
   static double calculateAppendPosition(double lastPosition) {
     return lastPosition + defaultStep;
   }
 
-  // Tính vị trí khi chèn thẻ lên đầu danh sách trước thẻ đầu tiên
   static double calculatePrependPosition(double firstPosition) {
     return firstPosition / 2.0;
   }
 
-  // Tính vị trí khi chèn thẻ vào giữa hai thẻ kề nhau
   static double calculateBetweenPosition(
     double prevPosition,
     double nextPosition,
@@ -89,7 +81,6 @@ class FractionalIndexing {
       );
     }
     final sum = prevPosition + nextPosition;
-    // Chia trước khi cộng nếu tổng vượt miền hữu hạn của số thực.
     return sum.isFinite ? sum / 2.0 : prevPosition / 2.0 + nextPosition / 2.0;
   }
 }

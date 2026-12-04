@@ -8,12 +8,10 @@ import 'package:flutter/material.dart';
 import '../../domain/entities/app_notification.dart';
 import '../../../../core/widgets/kanban_logo.dart';
 
-// Quản lý hiển thị Popup thông báo nổi trong ứng dụng theo phong cách Dynamic Island / Floating Capsule
 class InAppNotificationBanner {
   static OverlayEntry? _activeEntry;
   static Timer? _autoDismissTimer;
 
-  // Hiển thị banner thông báo nổi ở đỉnh màn hình
   static void show({
     BuildContext? context,
     GlobalKey<NavigatorState>? navigatorKey,
@@ -75,7 +73,6 @@ class InAppNotificationBanner {
     });
   }
 
-  // Đóng banner thông báo đang hiển thị
   static void dismiss() {
     _autoDismissTimer?.cancel();
     _autoDismissTimer = null;
@@ -84,7 +81,6 @@ class InAppNotificationBanner {
   }
 }
 
-// Widget giao diện thông báo nổi bo cong tròn (Floating Capsule)
 class InAppNotificationWidget extends StatefulWidget {
   final String title;
   final String message;
@@ -213,7 +209,6 @@ class _InAppNotificationWidgetState extends State<InAppNotificationWidget>
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      // Bên trái: Logo ứng dụng trong khung bo tròn
                       Container(
                         width: 36,
                         height: 36,
@@ -230,13 +225,11 @@ class _InAppNotificationWidgetState extends State<InAppNotificationWidget>
                       ),
                       const SizedBox(width: 12),
 
-                      // Phần giữa: Header (Tên app • Thời gian), Body (@ABC...), Nút hành động
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            // Header: Tên app • Thời gian
                             Row(
                               children: [
                                 const Text(
@@ -273,19 +266,16 @@ class _InAppNotificationWidgetState extends State<InAppNotificationWidget>
                             ),
                             const SizedBox(height: 4),
 
-                            // Body: Nếu tag tên thì @ABC [nội dung], nếu thường thì nội dung
                             _buildBodyContent(),
 
                             const SizedBox(height: 8),
 
-                            // Hàng nút hành động: Trả lời (nếu tag tên) + Đánh dấu đã đọc (không icon)
                             _buildActionButtons(),
                           ],
                         ),
                       ),
                       const SizedBox(width: 10),
 
-                      // Bên phải: Avatar người gửi
                       _buildActorAvatar(),
                     ],
                   ),
@@ -298,7 +288,6 @@ class _InAppNotificationWidgetState extends State<InAppNotificationWidget>
     );
   }
 
-  // Xây dựng phần nội dung thân thông báo
   Widget _buildBodyContent() {
     if (_isMention) {
       final prefix =
@@ -358,13 +347,11 @@ class _InAppNotificationWidgetState extends State<InAppNotificationWidget>
     );
   }
 
-  // Xây dựng các nút hành động tương tác (không dùng icon)
   Widget _buildActionButtons() {
     if (_isMention) {
       return Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          // Nút chính: Trả lời (không icon)
           InkWell(
             onTap: () => _animateAndDismiss(widget.onReply),
             borderRadius: BorderRadius.circular(14),
@@ -386,7 +373,6 @@ class _InAppNotificationWidgetState extends State<InAppNotificationWidget>
           ),
           const SizedBox(width: 8),
 
-          // Nút phụ: Đánh dấu đã đọc (không icon)
           InkWell(
             onTap: () => _animateAndDismiss(widget.onMarkAsRead),
             borderRadius: BorderRadius.circular(14),
@@ -411,7 +397,6 @@ class _InAppNotificationWidgetState extends State<InAppNotificationWidget>
       );
     }
 
-    // Thông báo thông thường: Chỉ có nút Đánh dấu đã đọc (không icon)
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -442,7 +427,6 @@ class _InAppNotificationWidgetState extends State<InAppNotificationWidget>
     );
   }
 
-  // Xây dựng Avatar người gửi bên phải
   Widget _buildActorAvatar() {
     final hasAvatar =
         widget.actorAvatarUrl != null &&

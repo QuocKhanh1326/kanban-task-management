@@ -2,13 +2,11 @@ import 'package:flutter/foundation.dart';
 
 import '../../domain/entities/attachment.dart';
 
-// Lớp cơ sở cho toàn bộ trạng thái của phân hệ Tệp đính kèm và Ảnh bìa (AttachmentState)
 @immutable
 abstract class AttachmentState {
   const AttachmentState();
 }
 
-// Trạng thái khởi tạo ban đầu
 class AttachmentInitial extends AttachmentState {
   const AttachmentInitial();
 
@@ -20,7 +18,6 @@ class AttachmentInitial extends AttachmentState {
   int get hashCode => runtimeType.hashCode;
 }
 
-// Trạng thái đang thực thi tác vụ xử lý tệp hoặc trao đổi dữ liệu với máy chủ
 class AttachmentLoading extends AttachmentState {
   const AttachmentLoading();
 
@@ -32,7 +29,6 @@ class AttachmentLoading extends AttachmentState {
   int get hashCode => runtimeType.hashCode;
 }
 
-// Trạng thái biểu thị tiến độ tải tệp lên kho lưu trữ (từ 0.0 đến 1.0)
 class AttachmentProgress extends AttachmentState {
   final double progress;
 
@@ -48,7 +44,6 @@ class AttachmentProgress extends AttachmentState {
   int get hashCode => progress.hashCode;
 }
 
-// Trạng thái đã nạp thành công danh sách tệp đính kèm và thông tin ảnh bìa
 class AttachmentLoaded extends AttachmentState {
   final List<Attachment> attachments;
   final String? coverUrl;
@@ -67,7 +62,6 @@ class AttachmentLoaded extends AttachmentState {
   int get hashCode => Object.hash(Object.hashAll(attachments), coverUrl);
 }
 
-// Trạng thái cập nhật ảnh bìa thành công
 class AttachmentCoverUpdated extends AttachmentState {
   final String coverUrl;
 
@@ -83,7 +77,6 @@ class AttachmentCoverUpdated extends AttachmentState {
   int get hashCode => coverUrl.hashCode;
 }
 
-// Trạng thái phát sinh lỗi với chuỗi thông báo lỗi tiếng Việt có dấu chuẩn xác
 class AttachmentFailureState extends AttachmentState {
   final String message;
 

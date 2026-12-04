@@ -2,7 +2,6 @@ import '../../domain/entities/attachment.dart';
 
 import 'package:flutter/foundation.dart';
 
-// Mô hình dữ liệu Tệp đính kèm (Attachment) tương thích bảng public.attachments
 @immutable
 class AttachmentModel {
   final String id;
@@ -25,7 +24,6 @@ class AttachmentModel {
     required this.createdAt,
   });
 
-  // Chuyển đổi từ Map JSON của Supabase PostgREST
   factory AttachmentModel.fromMap(Map<String, dynamic> map) {
     return AttachmentModel(
       id: map['id'] as String? ?? '',
@@ -43,7 +41,6 @@ class AttachmentModel {
     );
   }
 
-  // Chuyển đổi sang Map JSON để INSERT hoặc UPDATE vào Supabase
   Map<String, dynamic> toMap() {
     return {
       if (id.isNotEmpty) 'id': id,
@@ -57,7 +54,6 @@ class AttachmentModel {
     };
   }
 
-  // Chuyển đổi sang Map để lưu trữ vào SQLite cục bộ (local_attachments)
   Map<String, dynamic> toLocalMap() {
     return {
       'id': id,
@@ -71,7 +67,6 @@ class AttachmentModel {
     };
   }
 
-  // Khởi tạo từ Map đọc từ SQLite cục bộ (local_attachments)
   factory AttachmentModel.fromLocalMap(Map<String, dynamic> map) {
     return AttachmentModel(
       id: map['id'] as String? ?? '',
@@ -89,7 +84,6 @@ class AttachmentModel {
     );
   }
 
-  // Bản sao cập nhật linh hoạt
   AttachmentModel copyWith({
     String? id,
     String? cardId,

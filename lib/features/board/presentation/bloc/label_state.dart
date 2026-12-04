@@ -2,12 +2,10 @@ import 'package:flutter/foundation.dart';
 
 import '../../domain/entities/board_label.dart';
 
-// Các trạng thái của BLoC quản lý Nhãn phân loại (LabelState)
 abstract class LabelState {
   const LabelState();
 }
 
-// Trạng thái khởi tạo ban đầu
 class LabelInitial extends LabelState {
   const LabelInitial();
 
@@ -19,7 +17,6 @@ class LabelInitial extends LabelState {
   int get hashCode => runtimeType.hashCode;
 }
 
-// Trạng thái đang tải dữ liệu hoặc xử lý ngầm
 class LabelLoading extends LabelState {
   const LabelLoading();
 
@@ -31,7 +28,6 @@ class LabelLoading extends LabelState {
   int get hashCode => runtimeType.hashCode;
 }
 
-// Trạng thái đã tải danh sách nhãn thành công
 class LabelLoaded extends LabelState {
   final List<BoardLabel> labels;
   final String? message;
@@ -50,7 +46,6 @@ class LabelLoaded extends LabelState {
   int get hashCode => labels.hashCode ^ message.hashCode;
 }
 
-// Trạng thái thao tác thất bại
 class LabelFailureState extends LabelState {
   final String message;
   final List<BoardLabel> previousLabels;

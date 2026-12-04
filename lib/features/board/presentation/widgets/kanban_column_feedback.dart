@@ -116,5 +116,3 @@ class KanbanColumnFeedback extends StatelessWidget {
     );
   }
 }
-
-// Widget đại diện cho 1 Cột Kanban hỗ trợ Inline Editing khi click vào tiêu đề

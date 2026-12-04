@@ -1,4 +1,3 @@
-/// Hồ sơ nghiệp vụ; không chứa dữ liệu phiên hoặc cách lưu trữ.
 class UserProfile {
   final String id;
   final String email;
@@ -18,7 +17,6 @@ class UserProfile {
     this.updatedAt,
   });
 
-  // Giữ tiêu chí so sánh hồ sơ hiện có khi chuyển trạng thái Auth sang domain.
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||

@@ -25,7 +25,6 @@ class ActivityLog {
     this.userEmail,
   });
 
-  // Truy xuất dữ liệu chi tiết dưới dạng Map an toàn
   Map<String, dynamic>? get parsedDetailsMap {
     if (details is Map) {
       return Map<String, dynamic>.from(details as Map);
@@ -40,7 +39,6 @@ class ActivityLog {
     return null;
   }
 
-  // Phương thức tạo chuỗi mô tả tiếng Việt có dấu cho các hành động
   String getFormattedDescription() {
     final actor = userName?.isNotEmpty == true ? userName! : 'Người dùng';
     final detailsMap = parsedDetailsMap;
@@ -163,10 +161,8 @@ class ActivityLog {
     }
   }
 
-  // Thuộc tính tiện ích truy cập mô tả hoạt động
   String get actionDescription => getFormattedDescription();
 
-  // Bản sao cập nhật linh hoạt
   ActivityLog copyWith({
     String? id,
     String? boardId,

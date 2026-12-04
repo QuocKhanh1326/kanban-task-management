@@ -18,7 +18,6 @@ import '../datasources/card_remote_data_source.dart';
 import '../models/card_model.dart';
 import '../../domain/repositories/board_repository.dart';
 
-// Triển khai CardRepository với kiến trúc Offline-First (Local 0ms, Delta Sync, Optimistic Write & Mutation Queue)
 class CardRepositoryImpl implements CardRepository {
   @override
   Future<List<PositionAssignment>> moveCardAtIndex({
@@ -54,7 +53,6 @@ class CardRepositoryImpl implements CardRepository {
   static final _memoryCards = <(String, String), List<KanbanCard>>{};
   static int _memoryGeneration = 0;
 
-  /// Xóa toàn bộ bộ nhớ đệm RAM khi đăng xuất hoặc chuyển tài khoản.
   static void clearMemoryCache() {
     _memoryGeneration++;
     _memoryCards.clear();
@@ -181,7 +179,6 @@ class CardRepositoryImpl implements CardRepository {
             DateTime.now().toUtc(),
           );
         }
-        // Đọc lại phần delta bị hoãn sau khi mutation liên quan hoàn tất.
         if (!remote.any((row) => protected.contains(row.id))) {
           await syncMetadata.advanceFromRemote(
             'board_cards_$boardId',

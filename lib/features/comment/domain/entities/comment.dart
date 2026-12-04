@@ -21,7 +21,6 @@ class Comment {
     this.userEmail,
   });
 
-  // Tạo bản sao với các thuộc tính được cập nhật
   Comment copyWith({
     String? id,
     String? cardId,

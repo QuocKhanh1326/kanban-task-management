@@ -11,9 +11,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../../core/constants/supabase_constants.dart';
 import '../models/attachment_model.dart';
 
-// Giao diện nguồn dữ liệu thao tác với Supabase Storage và bảng attachments
 abstract class AttachmentRemoteDataSource {
-  // Tải lên tệp lên Storage bucket theo đường dẫn chỉ định
   Future<String> uploadToStorage({
     required String bucket,
     required String path,
@@ -21,7 +19,6 @@ abstract class AttachmentRemoteDataSource {
     String? mimeType,
   });
 
-  // Ghi bản ghi siêu dữ liệu vào bảng public.attachments
   Future<AttachmentModel> insertAttachmentRecord({
     required String cardId,
     required String fileName,
@@ -31,43 +28,35 @@ abstract class AttachmentRemoteDataSource {
     String? uploadedBy,
   });
 
-  // Lấy danh sách tệp đính kèm theo card_id
   Future<List<AttachmentModel>> getAttachments(String cardId);
 
   Future<Uint8List> downloadAttachment(String storagePath);
 
-  // Sinh Signed URL từ bucket attachments với thời hạn (mặc định 3600 giây)
   Future<String> createSignedUrl({required String path, int expiresIn = 3600});
 
-  // Sinh Signed URL từ bucket covers (riêng tư) với thời hạn (mặc định 3600 giây)
   Future<String> createCoverSignedUrl({
     required String path,
     int expiresIn = 3600,
   });
 
-  // Lấy Public URL trực tiếp từ bucket covers (giữ tương thích nội bộ)
   String getCoverPublicUrl(String path);
 
-  // Xóa đối tượng vật lý trên Storage bucket
   Future<void> deleteFromStorage({
     required String bucket,
     required String path,
   });
 
-  // Xóa dòng dữ liệu trong bảng public.attachments
   Future<void> deleteAttachmentRecord(String attachmentId);
 
   Future<String?> getCardCover(String cardId);
 
   Future<bool> clearCardCoverIfCurrent(String cardId, String coverUrl);
 
-  // Cập nhật trường cover_url trong bảng public.cards
   Future<void> updateCardCover({
     required String cardId,
     required String? coverUrl,
   });
 
-  // Tiện ích tạo đường dẫn Storage chuẩn: {board_id}/{card_id}/{timestamp}_{filename}
   String buildStoragePath({
     required String boardId,
     required String cardId,
@@ -76,19 +65,16 @@ abstract class AttachmentRemoteDataSource {
   });
 }
 
-// Triển khai AttachmentRemoteDataSource giao tiếp với Supabase Backend
 class AttachmentRemoteDataSourceImpl implements AttachmentRemoteDataSource {
   final SupabaseClient client;
 
   AttachmentRemoteDataSourceImpl({required this.client});
 
-  // Chuẩn hóa tên tệp loại bỏ khoảng trắng và ký tự gây lỗi URL
   static String sanitizeFileName(String name) {
     final baseName = name.split(RegExp(r'[/\\]')).last;
     return baseName.replaceAll(RegExp(r'[^a-zA-Z0-9._-]'), '_');
   }
 
-  // Xác định MIME type theo phần mở rộng của tệp
   static String lookupMimeType(String name) => attachmentMimeType(name);
 
   @override
