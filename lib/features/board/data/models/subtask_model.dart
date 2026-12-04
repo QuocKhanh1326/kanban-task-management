@@ -1,6 +1,5 @@
 import '../../domain/entities/card_subtask.dart';
 
-// Mô hình dữ liệu Công việc phụ (Subtask / Checklist item)
 class SubtaskModel {
   final String id;
   final String cardId;
@@ -22,7 +21,6 @@ class SubtaskModel {
     this.updatedAt,
   });
 
-  // Chuyển đổi từ Map JSON của Supabase PostgREST
   factory SubtaskModel.fromMap(Map<String, dynamic> map) {
     return SubtaskModel(
       id: map['id'] as String,
@@ -40,7 +38,6 @@ class SubtaskModel {
     );
   }
 
-  // Chuyển đổi sang Map JSON để lưu trữ vào Supabase
   Map<String, dynamic> toMap() {
     return {
       'id': id,
@@ -54,7 +51,6 @@ class SubtaskModel {
     };
   }
 
-  // Chuyển đổi sang Map để lưu trữ vào SQLite cục bộ (local_subtasks)
   Map<String, dynamic> toLocalMap() {
     return {
       'id': id,
@@ -68,7 +64,6 @@ class SubtaskModel {
     };
   }
 
-  // Khởi tạo từ Map đọc từ SQLite cục bộ (local_subtasks)
   factory SubtaskModel.fromLocalMap(Map<String, dynamic> map) {
     return SubtaskModel(
       id: map['id'] as String,
@@ -86,7 +81,6 @@ class SubtaskModel {
     );
   }
 
-  // Tạo bản sao đối tượng với các thuộc tính cập nhật linh hoạt
   SubtaskModel copyWith({
     String? id,
     String? cardId,

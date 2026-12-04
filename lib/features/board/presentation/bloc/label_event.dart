@@ -1,11 +1,9 @@
 import '../../domain/entities/board_label.dart';
 
-// Các sự kiện nghiệp vụ quản lý Nhãn phân loại (LabelEvent)
 abstract class LabelEvent {
   const LabelEvent();
 }
 
-// Yêu cầu tải danh sách nhãn theo Bảng
 class LabelsRequested extends LabelEvent {
   final String boardId;
 
@@ -13,7 +11,6 @@ class LabelsRequested extends LabelEvent {
   const LabelsRequested({required this.boardId, this.silent = false});
 }
 
-// Tạo mới nhãn phân loại cho Bảng
 class LabelCreateSubmitted extends LabelEvent {
   final String boardId;
   final String name;
@@ -26,7 +23,6 @@ class LabelCreateSubmitted extends LabelEvent {
   });
 }
 
-// Cập nhật thông tin nhãn (Tên hoặc mã màu)
 class LabelUpdateSubmitted extends LabelEvent {
   final String labelId;
   final String boardId;
@@ -41,7 +37,6 @@ class LabelUpdateSubmitted extends LabelEvent {
   });
 }
 
-// Xóa nhãn khỏi Bảng
 class LabelDeleteSubmitted extends LabelEvent {
   final String labelId;
   final String boardId;
@@ -49,7 +44,6 @@ class LabelDeleteSubmitted extends LabelEvent {
   const LabelDeleteSubmitted({required this.labelId, required this.boardId});
 }
 
-// Gán nhãn vào thẻ công việc
 class LabelAssignSubmitted extends LabelEvent {
   final String cardId;
   final String labelId;
@@ -62,7 +56,6 @@ class LabelAssignSubmitted extends LabelEvent {
   });
 }
 
-// Gỡ nhãn khỏi thẻ công việc
 class LabelRemoveSubmitted extends LabelEvent {
   final String cardId;
   final String labelId;

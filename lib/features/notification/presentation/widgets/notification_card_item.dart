@@ -4,7 +4,6 @@ import '../../../../core/utils/avatar_utils.dart';
 import '../../../../core/widgets/account_image_provider.dart';
 import '../../domain/entities/app_notification.dart';
 
-// Widget thẻ thông báo thiết kế theo mẫu phẳng tinh gọn, chữ màu đen rõ ràng
 class NotificationCardItem extends StatelessWidget {
   final AppNotification notification;
   final VoidCallback onTap;
@@ -19,12 +18,10 @@ class NotificationCardItem extends StatelessWidget {
     required this.onLongPress,
   });
 
-  // Phân tách nội dung thông báo: đưa câu dẫn lên tiêu đề và giữ câu nhắc trong khung xám
   _ParsedNotificationContent _parseNotification(AppNotification item) {
     final msg = item.message.trim();
     final rawTitle = item.title.trim();
 
-    // Dạng 1: Trigger chuẩn từ Supabase: {Dẫn nhập}: "{Nội dung nhắc}"
     final colonQuote = msg.indexOf(': "');
     if (colonQuote != -1) {
       final prefix = msg.substring(0, colonQuote).trim();
@@ -38,7 +35,6 @@ class NotificationCardItem extends StatelessWidget {
       );
     }
 
-    // Dạng 2: Trigger phân công hoặc thông báo chung từ Supabase
     if (rawTitle == 'Bạn được nhắc tên trong bình luận' ||
         rawTitle == 'Bình luận mới trong thẻ' ||
         rawTitle == 'Bạn được phân công vào thẻ mới') {
@@ -57,14 +53,12 @@ class NotificationCardItem extends StatelessWidget {
       );
     }
 
-    // Mặc định: giữ nguyên tiêu đề và nội dung mô tả
     return _ParsedNotificationContent(
       title: rawTitle.isNotEmpty ? rawTitle : msg,
       quote: msg.isNotEmpty && msg != rawTitle ? msg : null,
     );
   }
 
-  // Hiển thị nội dung trong khung xám với cụm @name được tô màu xanh thương hiệu
   Widget _buildQuoteContent(BuildContext context, String quote) {
     final mentionRegex = RegExp(
       r'(@[A-ZÀ-Ỹ][\p{L}0-9_]*(?:\s+[A-ZÀ-Ỹ][\p{L}0-9_]*)*|@[a-zA-Z0-9_\.]+)',
@@ -134,7 +128,6 @@ class NotificationCardItem extends StatelessWidget {
     return Text.rich(TextSpan(children: spans));
   }
 
-  // Trích xuất 2 chữ cái viết tắt từ họ tên người dùng hoặc tiêu đề
   String _getInitials(String? name, String fallbackTitle) {
     if (name != null && name.trim().isNotEmpty) {
       return extractInitials(name, fallback: 'KB');
@@ -142,7 +135,6 @@ class NotificationCardItem extends StatelessWidget {
     return extractInitials(fallbackTitle, fallback: 'KB');
   }
 
-  // Khởi tạo avatar tròn nền xám Slate hiện đại với chữ viết tắt màu đen
   Widget _buildAvatar(BuildContext context, AppNotification notification) {
     final initials = _getInitials(notification.actorName, notification.title);
 
@@ -222,7 +214,6 @@ class NotificationCardItem extends StatelessWidget {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Avatar tròn nền xám Slate với chữ tắt màu đen
                 Stack(
                   clipBehavior: Clip.none,
                   children: [
@@ -247,12 +238,10 @@ class NotificationCardItem extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(width: 12),
-                // Cột nội dung thông báo, thời gian và khung trích dẫn
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      // Tiêu đề nội dung thông báo: đưa câu dẫn lên đây, chữ màu đen, không in đậm
                       Text(
                         parsed.title,
                         style: TextStyle(
@@ -263,7 +252,6 @@ class NotificationCardItem extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 4),
-                      // Dòng thời gian
                       Text(
                         notification.formattedRelativeTime,
                         style: TextStyle(
@@ -272,7 +260,6 @@ class NotificationCardItem extends StatelessWidget {
                           color: Theme.of(context).colorScheme.onSurfaceVariant,
                         ),
                       ),
-                      // Khung trích dẫn nội dung bình luận khi có nội dung
                       if (parsed.quote != null && parsed.quote!.isNotEmpty) ...[
                         const SizedBox(height: 8),
                         Container(
@@ -296,7 +283,6 @@ class NotificationCardItem extends StatelessWidget {
                           child: _buildQuoteContent(context, parsed.quote!),
                         ),
                       ],
-                      // Nút Trả lời nhanh hiển thị khi thông báo gắn liền với Thẻ công việc
                       if (onReply != null &&
                           notification.cardId != null &&
                           notification.cardId!.isNotEmpty) ...[
@@ -345,7 +331,6 @@ class NotificationCardItem extends StatelessWidget {
   }
 }
 
-// Cấu trúc dữ liệu trung gian lưu trữ tiêu đề và nội dung trích dẫn đã phân tách
 class _ParsedNotificationContent {
   final String title;
   final String? quote;

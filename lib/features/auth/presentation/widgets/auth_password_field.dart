@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import 'auth_text_field.dart';
 
-/// Giữ trạng thái ẩn mật khẩu tại trường nhập; biểu mẫu sở hữu controller.
 class AuthPasswordField extends StatefulWidget {
   final TextEditingController controller;
   final String label;

@@ -6,7 +6,6 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../models/activity_log_model.dart';
 import '../models/comment_model.dart';
 
-// Giao diện nguồn dữ liệu từ xa cho phân hệ Bình luận và Nhật ký hoạt động
 abstract class CommentRemoteDataSource {
   Future<List<CommentModel>> getComments(
     String cardId, {
@@ -32,7 +31,6 @@ abstract class CommentRemoteDataSource {
   Future<void> unsubscribeCardChannel(RealtimeChannel channel);
 }
 
-// Triển khai CommentRemoteDataSource kết nối Supabase PostgREST và WebSocket Channels
 class CommentRemoteDataSourceImpl implements CommentRemoteDataSource {
   final SupabaseClient client;
 

@@ -57,7 +57,6 @@ class AuthRepositoryImpl implements AuthRepository {
         : null;
   }
 
-  /// Bổ sung ảnh đại diện từ metadata nếu trong hồ sơ chưa có.
   UserProfileModel? _resolveProfileWithMetadata(
     UserProfileModel? profile,
     User user,
@@ -129,7 +128,6 @@ class AuthRepositoryImpl implements AuthRepository {
         throw const AuthFailure('Không tìm thấy thông tin người dùng.');
       }
 
-      // Lấy hoặc tạo hồ sơ người dùng
       final rawProfile = await remoteDataSource.getUserProfile(user.id);
       if (currentAccountId != user.id) {
         throw const AuthFailure(

@@ -10,7 +10,6 @@ import '../../../attachment/presentation/attachment_media_cache.dart';
 import '../../domain/entities/kanban_card.dart';
 import 'card_cover_banner_widget.dart';
 
-// Widget hiển thị Thẻ công việc (CardItemWidget) chuẩn thiết kế giao diện
 class CardItemWidget extends StatelessWidget {
   final KanbanCard card;
   final VoidCallback? onTap;
@@ -58,7 +57,6 @@ class CardItemWidget extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              // Hiển thị ảnh bìa thẻ nếu có (tự động làm mới khi hết hạn)
               if (card.coverUrl != null && card.coverUrl!.isNotEmpty)
                 LayoutBuilder(
                   builder: (context, constraints) => CardCoverBannerWidget(
@@ -82,7 +80,6 @@ class CardItemWidget extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    // Danh sách nhãn phân loại (hiển thị từ card.labels hoặc fallback)
                     if (card.labels.isNotEmpty ||
                         (labels != null && labels!.isNotEmpty)) ...[
                       Wrap(
@@ -144,7 +141,6 @@ class CardItemWidget extends StatelessWidget {
                       const SizedBox(height: 8),
                     ],
 
-                    // Tiêu đề thẻ kèm vòng tròn trạng thái hoàn thành bên trái
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -204,7 +200,6 @@ class CardItemWidget extends StatelessWidget {
                         ),
                       ],
                     ),
-                    // Thanh tiến độ % công việc phụ (Subtasks Progress Bar) ngoài thẻ Kanban
                     if (card.subtasksCount > 0) ...[
                       const SizedBox(height: 8),
                       Row(
@@ -247,7 +242,6 @@ class CardItemWidget extends StatelessWidget {
                     ],
                     const SizedBox(height: 10),
 
-                    // Hàng Footer thẻ (kẻ viền trên nhẹ nhàng)
                     Container(
                       padding: const EdgeInsets.only(top: 8),
                       decoration: BoxDecoration(
@@ -261,7 +255,6 @@ class CardItemWidget extends StatelessWidget {
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          // Các thông số chi tiết: Checklist, Tệp đính kèm, Bình luận, Hạn chót
                           Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
@@ -375,7 +368,6 @@ class CardItemWidget extends StatelessWidget {
                             ],
                           ),
 
-                          // Danh sách avatar người phụ trách ở góc phải
                           _buildAssignees(context),
                         ],
                       ),

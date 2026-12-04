@@ -10,7 +10,6 @@ import 'package:uuid/uuid.dart';
 
 import '../database/app_database.dart';
 
-/// Lưu ảnh đã xem trên đĩa theo tài khoản, độc lập cache ảnh trong RAM của Flutter.
 class AccountImageCache {
   final String accountId;
   final Directory? rootDirectory;
@@ -107,7 +106,6 @@ class AccountImageCache {
         uri.host.isEmpty) {
       return null;
     }
-    // Token ký thay đổi không làm đổi danh tính object Storage đã xem.
     final identity = uri.path.contains('/storage/v1/object/')
         ? uri.replace(query: '', fragment: '').toString()
         : url;

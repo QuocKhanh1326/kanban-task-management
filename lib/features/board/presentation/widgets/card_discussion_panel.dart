@@ -57,7 +57,6 @@ class CardDiscussionPanel extends StatefulWidget {
 
 class _CardDiscussionPanelState extends State<CardDiscussionPanel> {
   late TextEditingController _commentController;
-  // Trạng thái gợi ý nhắc tên thành viên (@mention), chỉnh sửa và trả lời bình luận
   bool _showMentionPopup = false;
   String _mentionQuery = '';
   String? _editingCommentId;
@@ -65,7 +64,6 @@ class _CardDiscussionPanelState extends State<CardDiscussionPanel> {
   late FocusNode _commentFocusNode;
   final TextEditingController _editCommentController = TextEditingController();
 
-  // Quản lý cuộn trang và vị trí mục bình luận
   late final ScrollController _scrollController;
   final GlobalKey _commentsSectionKey = GlobalKey();
   final Map<String, GlobalKey> _commentItemKeys = {};
@@ -86,15 +84,12 @@ class _CardDiscussionPanelState extends State<CardDiscussionPanel> {
         curve: Curves.easeInOut,
       );
     } else if (_commentsSectionKey.currentContext != null) {
-      // Phần tử bình luận mục tiêu chưa được dựng do nằm ngoài khung nhìn ảo hóa.
-      // Bước 1: Cuộn tới vùng đầu danh sách bình luận để SliverList dựng các phần tử lân cận.
       Scrollable.ensureVisible(
         _commentsSectionKey.currentContext!,
         duration: const Duration(milliseconds: 300),
         curve: Curves.easeInOut,
       ).then((_) {
         if (!mounted || _hasScrolledToTargetComment) return;
-        // Bước 2: Sau khi vùng bình luận vào khung nhìn, kiểm tra lại nếu phần tử mục tiêu đã dựng.
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (!mounted || _hasScrolledToTargetComment) return;
           final retryKey = _commentItemKeys[targetId];
@@ -119,7 +114,6 @@ class _CardDiscussionPanelState extends State<CardDiscussionPanel> {
     _commentController = TextEditingController();
     _commentFocusNode = FocusNode();
     _commentController.addListener(_handleCommentInputChanged);
-    // Tự động cuộn đến đúng bình luận mục tiêu hoặc khu vực bình luận
     if (widget.initialScrollToComments || widget.targetCommentId != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         Future.delayed(const Duration(milliseconds: 350), () {
@@ -144,7 +138,6 @@ class _CardDiscussionPanelState extends State<CardDiscussionPanel> {
       });
     }
 
-    // Tự động kích hoạt phản hồi bình luận khi mở từ nút Trả lời trên thông báo
     if (widget.autoFocusComment && widget.allowComments) {
       if (widget.initialReplyUserName != null &&
           widget.initialReplyUserName!.trim().isNotEmpty) {
@@ -260,7 +253,6 @@ class _CardDiscussionPanelState extends State<CardDiscussionPanel> {
     }
   }
 
-  // Bắt đầu luồng phản hồi bình luận: điền sẵn @tên và focus vào ô nhập
   void _replyToComment(Comment comment) {
     final targetName = comment.userName ?? 'Thành viên';
     setState(() {
@@ -276,7 +268,6 @@ class _CardDiscussionPanelState extends State<CardDiscussionPanel> {
     _commentFocusNode.requestFocus();
   }
 
-  // Hủy trạng thái phản hồi bình luận
   void _cancelReply() {
     setState(() {
       if (_replyingToUserName != null) {

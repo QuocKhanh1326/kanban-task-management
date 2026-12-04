@@ -9,14 +9,12 @@ import 'pending_mutation_model.dart';
 import 'mutation_types.dart';
 import '../../../../core/database/delta_sync.dart';
 
-/// Giao diện nguồn dữ liệu quản trị hàng đợi ngoại tuyến cục bộ
 abstract class MutationQueueLocalDataSource {
   static final changes = StreamController<String?>.broadcast();
   static final _workers = <Object, String? Function()>{};
   static String? get workerAccount =>
       _workers.isEmpty ? null : _workers.values.last();
 
-  /// Mỗi chủ chỉ thu hồi phạm vi do chính mình đã đăng ký.
   static void registerWorker(Object owner, String? Function() account) {
     _workers[owner] = account;
   }
@@ -39,7 +37,6 @@ abstract class MutationQueueLocalDataSource {
     bool includeFailed = true,
   });
 
-  /// Chỉ xác nhận nội dung đã gửi; giữ lại thay đổi mới phát sinh.
   Future<bool> completeIfUnchanged(PendingMutationModel mutation);
 
   Future<PendingMutationModel?> mutate({
@@ -49,13 +46,11 @@ abstract class MutationQueueLocalDataSource {
     required Future<void> Function() write,
   });
 
-  /// Khởi tạo factory trỏ tới cài đặt mặc định
   factory MutationQueueLocalDataSource({
     Database? database,
     AppDatabase? appDatabase,
   }) = MutationQueueLocalDataSourceImpl;
 
-  /// Thêm đột biến vào hàng đợi với thuật toán gộp lệnh thông minh (Queue Compaction)
   Future<void> enqueueMutation({
     required String entityId,
     required MutationType type,
@@ -63,7 +58,6 @@ abstract class MutationQueueLocalDataSource {
     DateTime? createdAt,
   });
 
-  /// Lấy danh sách đột biến đang chờ xử lý theo thứ tự thời gian tăng dần (FIFO)
   Future<List<PendingMutationModel>> getPendingMutations({
     int limit = 50,
     PendingMutationModel? after,
@@ -73,30 +67,23 @@ abstract class MutationQueueLocalDataSource {
   Future<void> retryFailed();
   Future<Map<String, String>> getFailures();
 
-  /// Đánh dấu danh sách đột biến chuyển sang trạng thái đang đồng bộ (syncing)
   Future<void> markAsSyncing(List<String> ids);
 
-  /// Đánh dấu đột biến đã hoàn thành thành công và xóa khỏi hàng đợi
   Future<void> markAsCompleted(String id);
 
-  /// Đánh dấu đột biến thất bại, tăng số lần thử lại và cập nhật trạng thái nếu vượt ngưỡng
   Future<void> markAsFailed(
     String id, {
     String? errorMessage,
     int maxRetries = 3,
   });
 
-  /// Khôi phục toàn bộ các đột biến đang ở trạng thái syncing trở về pending
   Future<void> resetSyncingToPending();
 
-  /// Đếm tổng số lượng đột biến đang chờ xử lý (status = pending)
   Future<int> getPendingCount();
 
-  /// Xóa sạch toàn bộ dữ liệu trong hàng đợi
   Future<void> clearQueue();
 }
 
-/// Triển khai MutationQueueLocalDataSource trực tiếp trên cơ sở dữ liệu SQLite
 class MutationQueueLocalDataSourceImpl implements MutationQueueLocalDataSource {
   static final _activeClaims = <String>{};
   final Database? database;
@@ -206,7 +193,6 @@ class MutationQueueLocalDataSourceImpl implements MutationQueueLocalDataSource {
       });
       return result;
     } finally {
-      // Dùng đúng kết nối đã nhận lệnh, kể cả khi phiên vừa thay đổi.
       try {
         await db.update(
           AppDatabase.tablePendingMutations,
@@ -242,7 +228,6 @@ class MutationQueueLocalDataSourceImpl implements MutationQueueLocalDataSource {
           (type?.isDelete == true ||
               type == MutationType.removeLabel ||
               type == MutationType.unassignUser)) {
-        // Xóa bị từ chối không che bản máy chủ; vẫn giữ lệnh lỗi để thử lại có chủ ý.
         continue;
       }
       ids.add(row['entity_id'] as String);
@@ -276,7 +261,6 @@ class MutationQueueLocalDataSourceImpl implements MutationQueueLocalDataSource {
         type: type,
         payload: effectivePayload,
       );
-      // Lệnh xóa cha hoặc triệt tiêu tạo cha đã bao phủ các thao tác con này.
       for (final id in obsolete) {
         await db.delete(
           AppDatabase.tablePendingMutations,

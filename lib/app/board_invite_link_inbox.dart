@@ -7,7 +7,6 @@ import 'package:app_links/app_links.dart';
 import '../features/board/domain/entities/board_invite_link.dart';
 import '../features/board/domain/entities/public_board_link.dart';
 
-/// Giữ lời mời tới khi màn đăng nhập và khởi động đã hoàn tất.
 class BoardInviteLinkInbox {
   BoardInviteLinkInbox({
     Stream<Uri>? links,

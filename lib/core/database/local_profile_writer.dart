@@ -2,7 +2,6 @@ import 'package:sqflite/sqflite.dart';
 
 import 'app_database.dart';
 
-/// Bổ sung thông tin hồ sơ mà không xóa liên kết con hoặc ghi đè bằng dữ liệu chưa biết.
 Future<void> saveLocalProfile(
   DatabaseExecutor db,
   Map<String, dynamic> profile,
@@ -12,7 +11,6 @@ Future<void> saveLocalProfile(
   await batch.commit(noResult: true);
 }
 
-/// Gộp hồ sơ cùng lượt ghi quan hệ, giữ các trường đã biết khi dữ liệu mới thiếu.
 void addLocalProfileToBatch(Batch batch, Map<String, dynamic> profile) {
   final id = profile['id'];
   if (id is! String || id.isEmpty) return;

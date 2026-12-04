@@ -2,7 +2,6 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../models/notification_model.dart';
 
-// Giao diện nguồn dữ liệu từ xa cho phân hệ Thông báo
 abstract class NotificationRemoteDataSource {
   Future<List<NotificationModel>> getNotifications(String userId);
   Future<NotificationModel?> getNotificationById(String id);
@@ -18,7 +17,6 @@ abstract class NotificationRemoteDataSource {
   Future<void> unsubscribe(RealtimeChannel channel);
 }
 
-// Ánh xạ cùng quan hệ tác giả cho danh sách và sự kiện Realtime.
 class NotificationRemoteDataSourceImpl implements NotificationRemoteDataSource {
   final SupabaseClient client;
   NotificationRemoteDataSourceImpl({required this.client});
@@ -100,7 +98,6 @@ class NotificationRemoteDataSourceImpl implements NotificationRemoteDataSource {
       } catch (_) {
         item = NotificationModel.fromMap(record);
       }
-      // Một sự kiện xóa/cập nhật mới hơn làm hết hiệu lực lượt bổ sung hồ sơ đang chờ.
       if (versions[id] == revision && item != null) callback(item);
     }
 

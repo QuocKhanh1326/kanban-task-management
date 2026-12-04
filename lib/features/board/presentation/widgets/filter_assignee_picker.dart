@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 
 import '../../domain/entities/board_member.dart';
 
-// Modal phụ chọn danh sách nhiều người phụ trách kèm tìm kiếm
 class FilterAssigneePicker extends StatefulWidget {
   final List<BoardMember> allMembers;
   final Set<String> initialSelectedIds;
@@ -56,7 +55,6 @@ class _FilterAssigneePickerState extends State<FilterAssigneePicker> {
       child: SafeArea(
         child: Column(
           children: [
-            // Thanh kéo trên cùng
             Center(
               child: Container(
                 margin: const EdgeInsets.only(top: 10, bottom: 6),
@@ -69,7 +67,6 @@ class _FilterAssigneePickerState extends State<FilterAssigneePicker> {
               ),
             ),
 
-            // Header tiêu đề
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 8, 16, 12),
               child: Row(
@@ -95,7 +92,6 @@ class _FilterAssigneePickerState extends State<FilterAssigneePicker> {
               ),
             ),
 
-            // Ô tìm kiếm thành viên
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20),
               child: Container(
@@ -183,7 +179,6 @@ class _FilterAssigneePickerState extends State<FilterAssigneePicker> {
               thickness: 1,
             ),
 
-            // Danh sách thành viên
             Expanded(
               child: filteredMembers.isEmpty
                   ? Center(
@@ -257,7 +252,6 @@ class _FilterAssigneePickerState extends State<FilterAssigneePicker> {
                             ),
                             child: Row(
                               children: [
-                                // Avatar
                                 Container(
                                   width: 36,
                                   height: 36,
@@ -310,7 +304,6 @@ class _FilterAssigneePickerState extends State<FilterAssigneePicker> {
                                         ),
                                 ),
                                 const SizedBox(width: 12),
-                                // Họ tên và email
                                 Expanded(
                                   child: Column(
                                     crossAxisAlignment:
@@ -342,7 +335,6 @@ class _FilterAssigneePickerState extends State<FilterAssigneePicker> {
                                     ],
                                   ),
                                 ),
-                                // Checkbox chọn
                                 Icon(
                                   isSelected
                                       ? Icons.check_circle_rounded
@@ -368,7 +360,6 @@ class _FilterAssigneePickerState extends State<FilterAssigneePicker> {
               thickness: 1,
             ),
 
-            // Nút bấm xác nhận chân trang
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
               child: Row(

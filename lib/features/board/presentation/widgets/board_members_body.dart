@@ -98,7 +98,6 @@ class BoardMembersBody extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // Drag handle
           Center(
             child: Container(
               width: 40,
@@ -111,7 +110,6 @@ class BoardMembersBody extends StatelessWidget {
           ),
           const SizedBox(height: 16),
 
-          // Header
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -127,7 +125,6 @@ class BoardMembersBody extends StatelessWidget {
           ),
           const SizedBox(height: 12),
 
-          // Form mời thành viên mới (nếu là chủ bảng)
           if (isOwner) ...[
             Container(
               padding: const EdgeInsets.all(12),
@@ -149,7 +146,6 @@ class BoardMembersBody extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 10),
-                  // Dòng 1: Ô nhập địa chỉ email toàn chiều rộng
                   TextField(
                     controller: emailController,
                     onChanged: onEmailChanged,
@@ -197,7 +193,6 @@ class BoardMembersBody extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 10),
-                  // Dòng 2: Bộ chọn vai trò và Nút Mời thành viên
                   Row(
                     children: [
                       Expanded(
@@ -296,7 +291,6 @@ class BoardMembersBody extends StatelessWidget {
                 ),
               ),
             ),
-          // Danh sách thành viên
           Expanded(
             child: loading
                 ? Center(

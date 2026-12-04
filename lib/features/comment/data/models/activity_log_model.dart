@@ -2,7 +2,6 @@ import '../../domain/entities/activity_log.dart';
 
 import 'dart:convert';
 
-// Mô hình dữ liệu Nhật ký hoạt động (ActivityLogModel) ánh xạ bảng public.activity_logs
 class ActivityLogModel {
   final String id;
   final String boardId;
@@ -28,7 +27,6 @@ class ActivityLogModel {
     this.userEmail,
   });
 
-  // Chuyển đổi từ dữ liệu Map của Supabase PostgREST
   factory ActivityLogModel.fromMap(Map<String, dynamic> map) {
     final profile =
         map['profiles'] as Map<String, dynamic>? ??
@@ -82,7 +80,6 @@ class ActivityLogModel {
     );
   }
 
-  // Chuyển đổi sang Map JSON để lưu trữ vào Supabase
   Map<String, dynamic> toMap() {
     return {
       'id': id,
@@ -100,7 +97,6 @@ class ActivityLogModel {
   String getFormattedDescription() => toEntity().getFormattedDescription();
   String get actionDescription => toEntity().actionDescription;
 
-  // Bản sao cập nhật linh hoạt
   ActivityLogModel copyWith({
     String? id,
     String? boardId,

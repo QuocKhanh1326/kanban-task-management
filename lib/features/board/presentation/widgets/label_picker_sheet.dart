@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-// Hàm tiện ích chuyển mã HEX sang Flutter Color
 Color parseHexColor(String hex) {
   try {
     final buffer = StringBuffer();

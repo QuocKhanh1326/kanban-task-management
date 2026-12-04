@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-// Tiện ích vẽ biểu tượng Google 4 màu sắc nét bằng Canvas không cần gói ngoài
 class GoogleLogoWidget extends StatelessWidget {
   final double size;
 
@@ -84,7 +83,6 @@ class _GoogleLogoPainter extends CustomPainter {
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
-// Tiện ích vẽ biểu tượng Apple vector màu trắng chuẩn
 class AppleLogoWidget extends StatelessWidget {
   final double size;
   final Color color;
@@ -114,7 +112,6 @@ class _AppleLogoPainter extends CustomPainter {
       ..color = color
       ..style = PaintingStyle.fill;
 
-    // Thân quả táo
     final bodyPath = Path()
       ..moveTo(18.71, 19.5)
       ..cubicTo(17.88, 20.74, 17.0, 21.95, 15.66, 21.97)
@@ -132,7 +129,6 @@ class _AppleLogoPainter extends CustomPainter {
       ..close();
     canvas.drawPath(bodyPath, paint);
 
-    // Cuống quả táo
     final leafPath = Path()
       ..moveTo(15.97, 4.7)
       ..cubicTo(16.65, 3.88, 17.11, 2.73, 16.96, 1.58)

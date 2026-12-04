@@ -6,7 +6,6 @@ import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/account_image_provider.dart';
 import '../../domain/entities/board.dart';
 
-// Thẻ hiển thị thông tin bảng Kanban trên Dashboard
 class BoardCardWidget extends StatelessWidget {
   final Board board;
   final VoidCallback onTap;
@@ -62,7 +61,6 @@ class BoardCardWidget extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Hàng trên: thanh màu dọc, tiêu đề, phân loại và nút ghim sao
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -172,7 +170,6 @@ class BoardCardWidget extends StatelessWidget {
 
                 const SizedBox(height: 14),
 
-                // Thanh tiến độ hoàn thành
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
@@ -219,7 +216,6 @@ class BoardCardWidget extends StatelessWidget {
                 ),
                 const SizedBox(height: 10),
 
-                // Số lượng và ảnh đại diện thành viên.
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [

@@ -1,4 +1,3 @@
-// Mô hình dữ liệu Metadata đồng bộ tương thích bảng local_sync_metadata
 class SyncMetadataModel {
   final String entityKey;
   final DateTime lastSyncedAt;
@@ -8,7 +7,6 @@ class SyncMetadataModel {
     required this.lastSyncedAt,
   });
 
-  // Khởi tạo từ Map đọc từ SQLite cục bộ (local_sync_metadata)
   factory SyncMetadataModel.fromLocalMap(Map<String, dynamic> map) {
     return SyncMetadataModel(
       entityKey: map['entity_key'] as String? ?? '',
@@ -19,7 +17,6 @@ class SyncMetadataModel {
     );
   }
 
-  // Chuyển đổi sang Map để lưu trữ vào SQLite cục bộ (local_sync_metadata)
   Map<String, dynamic> toLocalMap() {
     return {
       'entity_key': entityKey,
@@ -27,7 +24,6 @@ class SyncMetadataModel {
     };
   }
 
-  // Tạo bản sao với các thuộc tính được thay thế
   SyncMetadataModel copyWith({String? entityKey, DateTime? lastSyncedAt}) {
     return SyncMetadataModel(
       entityKey: entityKey ?? this.entityKey,

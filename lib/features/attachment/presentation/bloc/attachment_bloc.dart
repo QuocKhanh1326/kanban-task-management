@@ -11,11 +11,9 @@ import '../../domain/repositories/attachment_repository.dart';
 import 'attachment_event.dart';
 import 'attachment_state.dart';
 
-// BLoC quản lý trạng thái tải lên, danh sách tệp đính kèm và ảnh bìa thẻ Kanban
 class AttachmentBloc extends Bloc<AttachmentEvent, AttachmentState> {
   final AttachmentRepository repository;
 
-  // Giới hạn dung lượng tệp quy chuẩn tại máy khách
   static const int maxCoverSizeBytes = 5 * 1024 * 1024; // 5MB
   static const int maxAttachmentSizeBytes = 20 * 1024 * 1024; // 20MB
 
@@ -79,7 +77,6 @@ class AttachmentBloc extends Bloc<AttachmentEvent, AttachmentState> {
     return super.close();
   }
 
-  // Đồng bộ danh sách tệp và ảnh bìa khi chuyển thẻ hoặc khi trạng thái hiện tại là AttachmentLoaded
   void _syncStateWithCard(String cardId) {
     if (_currentCardId != cardId) {
       _cardVersion++;
@@ -94,7 +91,6 @@ class AttachmentBloc extends Bloc<AttachmentEvent, AttachmentState> {
     }
   }
 
-  // Xử lý sự kiện tải lên tệp đính kèm với kiểm tra dung lượng <= 20MB tại máy khách
   Future<void> _onUploadAttachment(
     UploadAttachmentEvent event,
     Emitter<AttachmentState> emit,
@@ -104,7 +100,6 @@ class AttachmentBloc extends Bloc<AttachmentEvent, AttachmentState> {
     _loadVersion++;
     emit(const AttachmentLoading());
 
-    // 1. Kiểm tra kích thước tệp tại máy khách trước khi gọi mạng
     int fileSize = 0;
     try {
       fileSize = await event.file.length();
@@ -126,7 +121,6 @@ class AttachmentBloc extends Bloc<AttachmentEvent, AttachmentState> {
       return;
     }
 
-    // 2. Gọi kho lưu trữ tải tệp và xử lý kết quả
     try {
       final result = await repository.uploadAttachment(
         boardId: event.boardId,
@@ -159,7 +153,6 @@ class AttachmentBloc extends Bloc<AttachmentEvent, AttachmentState> {
     }
   }
 
-  // Xử lý sự kiện tải lên ảnh bìa với kiểm tra dung lượng <= 5MB tại máy khách
   Future<void> _onUploadCoverImage(
     UploadCoverImageEvent event,
     Emitter<AttachmentState> emit,
@@ -169,7 +162,6 @@ class AttachmentBloc extends Bloc<AttachmentEvent, AttachmentState> {
     _loadVersion++;
     emit(const AttachmentLoading());
 
-    // 1. Kiểm tra kích thước ảnh bìa tại máy khách trước khi gọi mạng
     int fileSize = 0;
     try {
       fileSize = await event.imageFile.length();
@@ -191,7 +183,6 @@ class AttachmentBloc extends Bloc<AttachmentEvent, AttachmentState> {
       return;
     }
 
-    // 2. Gọi kho lưu trữ tải ảnh bìa và cập nhật
     try {
       final result = await repository.uploadCoverImage(
         boardId: event.boardId,
@@ -219,7 +210,6 @@ class AttachmentBloc extends Bloc<AttachmentEvent, AttachmentState> {
     }
   }
 
-  // Xử lý nạp danh sách tệp đính kèm của thẻ
   Future<void> _onLoadAttachments(
     LoadAttachmentsEvent event,
     Emitter<AttachmentState> emit,
@@ -256,7 +246,6 @@ class AttachmentBloc extends Bloc<AttachmentEvent, AttachmentState> {
     }
   }
 
-  // Xử lý xóa tệp đính kèm
   Future<void> _onDeleteAttachment(
     DeleteAttachmentEvent event,
     Emitter<AttachmentState> emit,
@@ -311,7 +300,6 @@ class AttachmentBloc extends Bloc<AttachmentEvent, AttachmentState> {
     }
   }
 
-  // Xử lý đặt ảnh làm ảnh bìa
   Future<void> _onSetAsCover(
     SetAsCoverEvent event,
     Emitter<AttachmentState> emit,
@@ -341,7 +329,6 @@ class AttachmentBloc extends Bloc<AttachmentEvent, AttachmentState> {
     }
   }
 
-  // Xử lý gỡ ảnh bìa khỏi thẻ
   Future<void> _onRemoveCover(
     RemoveCoverEvent event,
     Emitter<AttachmentState> emit,

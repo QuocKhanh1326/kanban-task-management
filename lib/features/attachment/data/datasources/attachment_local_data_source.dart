@@ -8,7 +8,6 @@ import '../../../../core/database/app_database.dart';
 import '../../../../core/database/delta_sync.dart';
 import '../models/attachment_model.dart';
 
-/// Lưu danh mục tệp theo cùng vùng dữ liệu tài khoản với thẻ.
 class AttachmentLocalDataSource {
   final Database? database;
   final Directory? cacheDirectory;

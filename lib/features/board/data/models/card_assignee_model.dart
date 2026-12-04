@@ -1,4 +1,3 @@
-// Mô hình liên kết Thẻ và Người phụ trách (CardAssignee) tương thích bảng public.card_assignees và local_card_assignees
 class CardAssigneeModel {
   final String id;
   final String cardId;
@@ -12,7 +11,6 @@ class CardAssigneeModel {
     this.assignedAt,
   });
 
-  // Chuyển đổi từ Map JSON của Supabase PostgREST
   factory CardAssigneeModel.fromMap(Map<String, dynamic> map) {
     return CardAssigneeModel(
       id: map['id'] as String? ?? '',
@@ -24,7 +22,6 @@ class CardAssigneeModel {
     );
   }
 
-  // Chuyển đổi sang Map JSON gửi lên Supabase
   Map<String, dynamic> toMap() {
     return {
       'id': id,
@@ -34,7 +31,6 @@ class CardAssigneeModel {
     };
   }
 
-  // Chuyển đổi sang Map để lưu trữ vào SQLite cục bộ (local_card_assignees)
   Map<String, dynamic> toLocalMap() {
     return {
       'id': id,
@@ -44,7 +40,6 @@ class CardAssigneeModel {
     };
   }
 
-  // Khởi tạo từ Map đọc từ SQLite cục bộ (local_card_assignees)
   factory CardAssigneeModel.fromLocalMap(Map<String, dynamic> map) {
     return CardAssigneeModel(
       id: map['id'] as String? ?? '',
@@ -56,7 +51,6 @@ class CardAssigneeModel {
     );
   }
 
-  // Tạo bản sao với các thuộc tính được thay thế
   CardAssigneeModel copyWith({
     String? id,
     String? cardId,

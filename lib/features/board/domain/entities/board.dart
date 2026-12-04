@@ -1,6 +1,5 @@
 typedef BoardMemberPreview = ({String name, String? avatarUrl});
 
-/// Dữ liệu nghiệp vụ; ánh xạ lưu trữ thuộc lớp dữ liệu.
 class Board {
   final String id;
   final String title;

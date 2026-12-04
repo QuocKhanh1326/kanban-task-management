@@ -7,7 +7,6 @@ import '../../../../core/services/auth_redirect.dart';
 
 import '../models/user_profile_model.dart';
 
-// Giao diện nguồn dữ liệu xác thực từ xa
 abstract class AuthRemoteDataSource {
   Stream<AuthState> get authStateChanges;
 
@@ -67,7 +66,6 @@ abstract class AuthRemoteDataSource {
   });
 }
 
-// Triển khai nguồn dữ liệu xác thực kết nối trực tiếp GoTrue Auth SDK
 class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   static const _avatarsBucket = 'avatars';
   final SupabaseClient client;

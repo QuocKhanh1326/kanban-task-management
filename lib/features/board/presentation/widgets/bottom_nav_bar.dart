@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-// Thanh điều hướng dưới cùng của ứng dụng
 class BottomNavBar extends StatelessWidget {
   final int currentIndex;
   final ValueChanged<int> onTap;
@@ -56,7 +55,6 @@ class BottomNavBar extends StatelessWidget {
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      // Thanh chỉ báo sáng trên đầu (active indicator bar)
                       Container(
                         width: 32,
                         height: 3,

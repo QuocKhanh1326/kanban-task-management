@@ -509,7 +509,6 @@ class CardEditorState extends State<CardEditor> {
     final fields = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // 1. Ô nhập tiêu đề thẻ kèm nút tròn trạng thái Hoàn thành
         CardTitleSection(
           readOnly: !widget.enabled,
           controller: _titleController,
@@ -520,7 +519,6 @@ class CardEditorState extends State<CardEditor> {
         ),
         const SizedBox(height: 14),
 
-        // 2. Hàng Thông tin nhanh: Ngày bắt đầu & Hạn chót
         RepaintBoundary(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,

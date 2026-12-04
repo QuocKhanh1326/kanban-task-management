@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import '../../domain/entities/kanban_card.dart';
 import 'card_item_widget.dart';
 
-/// Giữ cây ô thẻ ổn định trong suốt phiên kéo và co giãn khoảng đón.
 class KanbanCardSlot extends StatefulWidget {
   final KanbanCard card;
   final GlobalKey measurementKey;
@@ -84,7 +83,6 @@ class KanbanCardSlot extends StatefulWidget {
   );
 }
 
-// Giữ thẻ nguồn sống khi danh sách cuộn nó ra ngoài vùng dựng.
 class _KanbanCardSlotState extends State<KanbanCardSlot>
     with AutomaticKeepAliveClientMixin {
   @override
@@ -105,7 +103,6 @@ class _KanbanCardSlotState extends State<KanbanCardSlot>
   }
 }
 
-/// Đo khoảng đón bằng chính nội dung thẻ, không nhận tương tác.
 class KanbanCardGap extends StatelessWidget {
   final KanbanCard? card;
   const KanbanCardGap({super.key, this.card});

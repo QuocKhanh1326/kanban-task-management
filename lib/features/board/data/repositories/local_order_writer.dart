@@ -7,7 +7,6 @@ import '../datasources/card_local_data_source.dart';
 import '../models/card_model.dart';
 import '../models/column_model.dart';
 
-/// Đọc thứ tự mới nhất và cam kết cả vị trí lẫn hàng đợi trong một giao dịch.
 class LocalOrderWriter {
   final CardLocalDataSource local;
   final MutationQueueLocalDataSource queue;

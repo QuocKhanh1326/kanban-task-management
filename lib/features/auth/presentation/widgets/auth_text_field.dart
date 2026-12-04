@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_typography.dart';
 
-// Ô nhập liệu dùng chung cho biểu mẫu xác thực
 class AuthTextField extends StatelessWidget {
   final TextEditingController controller;
   final String label;

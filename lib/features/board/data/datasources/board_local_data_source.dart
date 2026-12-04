@@ -9,24 +9,18 @@ import 'package:taks_management_kanban/features/board/data/models/board_member_m
 import 'package:taks_management_kanban/features/board/data/models/board_model.dart';
 import 'package:taks_management_kanban/features/board/data/models/label_model.dart';
 
-/// Giao diện nguồn dữ liệu cục bộ quản lý Bảng Kanban, Thành viên và Nhãn phân loại trên SQLite
 abstract class BoardLocalDataSource {
-  /// Khởi tạo factory trỏ tới lớp cài đặt mặc định
   factory BoardLocalDataSource({Database? database, AppDatabase? appDatabase}) =
       BoardLocalDataSourceImpl;
 
-  /// Lấy danh sách bảng từ SQLite cục bộ, sắp xếp theo thời gian tạo giảm dần
   Future<List<BoardModel>> getBoards({bool? isArchived});
 
-  /// Lấy thông tin chi tiết một bảng theo mã định danh
   Future<BoardModel?> getBoardById(String id);
 
-  /// Lưu danh sách bảng vào SQLite (bọc transaction, upsert an toàn)
   Future<void> saveBoards(List<BoardModel> boards);
 
   Future<void> reconcileBoards(List<BoardModel> boards);
 
-  /// Lưu hoặc cập nhật một bảng vào SQLite
   Future<void> saveBoard(BoardModel board);
 
   Future<void> setStarred(String boardId, bool starred);
@@ -35,29 +29,21 @@ abstract class BoardLocalDataSource {
 
   Future<void> updateBoardInfo(Board board);
 
-  /// Xóa bảng theo id (kích hoạt ON DELETE CASCADE tự động dọn sạch các thực thể con)
   Future<void> deleteBoard(String id);
 
-  /// Lấy danh sách thành viên của một bảng kèm thông tin hồ sơ người dùng
   Future<List<BoardMemberModel>> getMembers(String boardId);
 
-  /// Lưu danh sách thành viên của một bảng (bảo đảm an toàn ràng buộc khóa ngoại với local_profiles)
   Future<void> saveMembers(String boardId, List<BoardMemberModel> members);
 
-  /// Lấy danh sách nhãn phân loại của một bảng
   Future<List<LabelModel>> getLabels(String boardId);
 
-  /// Lưu danh sách nhãn phân loại của một bảng (bọc transaction, upsert an toàn)
   Future<void> saveLabels(String boardId, List<LabelModel> labels);
 
-  /// Đối soát danh mục đầy đủ; xóa nhãn đã vắng mặt trên máy chủ.
   Future<void> reconcileLabels(String boardId, List<LabelModel> labels);
 
-  /// Xóa một nhãn phân loại theo mã định danh
   Future<void> deleteLabel(String id);
 }
 
-/// Triển khai BoardLocalDataSource trực tiếp trên cơ sở dữ liệu SQLite cục bộ
 class BoardLocalDataSourceImpl implements BoardLocalDataSource {
   final Database? database;
   final AppDatabase _appDatabase;
@@ -68,8 +54,6 @@ class BoardLocalDataSourceImpl implements BoardLocalDataSource {
   Future<DatabaseExecutor> get _db =>
       AppDatabase.executor(database, _appDatabase);
 
-  // Ưu tiên đếm từ thẻ local khi đã có snapshot (bao gồm ý định ngoại tuyến);
-  // khi mới cài lại ứng dụng, dùng ngay bộ đếm tóm tắt từ máy chủ để hiển thị tức thì.
   static const _boardSelection = """
     SELECT b.*,
       CASE
@@ -197,7 +181,6 @@ class BoardLocalDataSourceImpl implements BoardLocalDataSource {
           whereArgs: ['revoked_board:${board.id}'],
         );
         final values = board.toLocalMap();
-        // Cập nhật tại chỗ để giữ dấu sao cục bộ và dữ liệu con của bảng.
         if (cachedIds.add(board.id)) {
           batch.insert(AppDatabase.tableBoards, values);
         } else {
@@ -301,7 +284,6 @@ class BoardLocalDataSourceImpl implements BoardLocalDataSource {
   @override
   Future<List<BoardMemberModel>> getMembers(String boardId) async {
     final db = await _db;
-    // Thực hiện LEFT JOIN với local_profiles để lấy đầy đủ email, full_name, avatar_url
     final results = await db.rawQuery(
       '''
       SELECT 
@@ -334,7 +316,6 @@ class BoardLocalDataSourceImpl implements BoardLocalDataSource {
     final db = await _db;
     await AppDatabase.transaction(db, (txn) async {
       for (final member in members) {
-        // Đảm bảo hồ sơ người dùng tồn tại trong local_profiles để thỏa mãn khóa ngoại
         if (member.userId.isNotEmpty) {
           await saveLocalProfile(txn, {
             'id': member.userId,
@@ -427,8 +408,6 @@ class BoardLocalDataSourceImpl implements BoardLocalDataSource {
     await db.delete(AppDatabase.tableLabels, where: 'id = ?', whereArgs: [id]);
   }
 
-  /// Trợ giúp Upsert an toàn (Update -> nếu không có dòng nào thì Insert)
-  /// Tránh dùng ConflictAlgorithm.replace làm kích hoạt lệnh DELETE ngầm và ON DELETE CASCADE phá hủy dữ liệu con
   Future<void> _upsertRow(
     DatabaseExecutor executor,
     String table,

@@ -4,7 +4,6 @@ import '../entities/auth_register_result.dart';
 import '../entities/user_profile.dart';
 import '../entities/auth_session_change.dart';
 
-/// Hợp đồng xác thực; phiên và ngoại lệ SDK được xử lý trong lớp dữ liệu.
 abstract class AuthRepository {
   String? get currentAccountId;
 
@@ -47,7 +46,6 @@ abstract class AuthRepository {
 
   Future<UserProfile?> signInWithFacebook();
 
-  /// Tên Facebook rỗng biểu thị danh tính đã liên kết nhưng không có tên.
   String? facebookConnectionFor(String accountId);
 
   Future<bool> startFacebookLink(String accountId);

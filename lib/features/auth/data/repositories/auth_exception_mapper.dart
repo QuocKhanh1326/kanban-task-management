@@ -2,10 +2,8 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../../core/errors/failures.dart';
 
-/// Ngữ cảnh xác thực để chuẩn hóa thông báo lỗi, tránh tiết lộ email có tồn tại hay không.
 enum AuthErrorContext { general, login, register, forgotPassword }
 
-/// Ánh xạ ngoại lệ từ Supabase GoTrue sang AuthFailure thân thiện với người dùng.
 AuthFailure mapAuthException(
   AuthException e, {
   AuthErrorContext context = AuthErrorContext.general,
@@ -37,7 +35,6 @@ AuthFailure mapAuthException(
     );
   }
 
-  // 1. Sai thông tin đăng nhập
   if (status == '400' && msg.contains('invalid login credentials') ||
       msg.contains('invalid login credentials') ||
       msg.contains('invalid credentials') ||
@@ -45,21 +42,18 @@ AuthFailure mapAuthException(
     return const AuthFailure('Email hoặc mật khẩu không chính xác.');
   }
 
-  // 2. Email chưa xác thực
   if (msg.contains('email not confirmed')) {
     return const AuthFailure(
       'Email chưa được xác thực. Vui lòng kiểm tra hộp thư.',
     );
   }
 
-  // 3. Mật khẩu mới trùng mật khẩu cũ
   if (msg.contains('should be different') ||
       msg.contains('same as old') ||
       msg.contains('same_password')) {
     return const AuthFailure('Mật khẩu mới không được trùng với mật khẩu cũ.');
   }
 
-  // 4. Mật khẩu không đủ độ dài tối thiểu
   if (msg.contains('at least 8 characters')) {
     return const AuthFailure(
       'Mật khẩu mới phải có ít nhất 8 ký tự, gồm chữ hoa, chữ thường, chữ số và ký tự đặc biệt.',
@@ -70,7 +64,6 @@ AuthFailure mapAuthException(
     return const AuthFailure('Mật khẩu phải có ít nhất 6 ký tự.');
   }
 
-  // 5. Mật khẩu quá yếu hoặc bị rò rỉ
   if (msg.contains('pwned')) {
     return const AuthFailure(
       'Mật khẩu này từng bị rò rỉ dữ liệu. Vui lòng chọn mật khẩu khác an toàn hơn.',
@@ -82,7 +75,6 @@ AuthFailure mapAuthException(
     );
   }
 
-  // 6. Email đã tồn tại trên hệ thống — tránh tiết lộ trực tiếp trong luồng đăng ký công khai
   if (msg.contains('already registered') ||
       msg.contains('already in use') ||
       msg.contains('email_exists') ||
@@ -97,7 +89,6 @@ AuthFailure mapAuthException(
     );
   }
 
-  // 7. Không tìm thấy người dùng — không để lộ sự tồn tại của email
   if (msg.contains('user not found')) {
     return switch (context) {
       AuthErrorContext.login => const AuthFailure(
@@ -112,7 +103,6 @@ AuthFailure mapAuthException(
     };
   }
 
-  // 8. Phiên làm việc hoặc liên kết phục hồi hết hạn
   if (msg.contains('session missing') ||
       msg.contains('token expired') ||
       msg.contains('invalid token') ||
@@ -124,7 +114,6 @@ AuthFailure mapAuthException(
     );
   }
 
-  // 9. Lỗi hoặc hủy liên kết OAuth (Google, Apple, Facebook)
   if (msg.contains('oauth') ||
       msg.contains('provider not enabled') ||
       msg.contains('cancelled') ||
@@ -135,7 +124,6 @@ AuthFailure mapAuthException(
     );
   }
 
-  // 10. Quá giới hạn tần suất yêu cầu (Rate limit)
   if (msg.contains('rate limit') ||
       msg.contains('too many requests') ||
       status == '429') {
@@ -144,6 +132,5 @@ AuthFailure mapAuthException(
     );
   }
 
-  // Lỗi mặc định: chuyển đổi an toàn sang tiếng Việt, không để lộ chuỗi tiếng Anh thô ra UI
   return const AuthFailure('Lỗi xác thực tài khoản. Vui lòng thử lại.');
 }

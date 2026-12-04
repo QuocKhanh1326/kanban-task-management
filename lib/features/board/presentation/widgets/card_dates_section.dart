@@ -64,7 +64,6 @@ class CardDatesSection extends StatelessWidget {
       runSpacing: 8,
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
-        // Ngày bắt đầu.
         Container(
           height: 32,
           decoration: BoxDecoration(
@@ -140,7 +139,6 @@ class CardDatesSection extends StatelessWidget {
           ),
         ),
 
-        // Hạn chót.
         Container(
           height: 32,
           decoration: BoxDecoration(

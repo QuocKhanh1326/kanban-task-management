@@ -1,4 +1,3 @@
-// Tiện ích Either<L, R> thuần Dart phục vụ kiến trúc Clean Architecture
 sealed class Either<L, R> {
   const Either();
 

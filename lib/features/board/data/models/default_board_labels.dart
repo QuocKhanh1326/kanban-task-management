@@ -11,7 +11,6 @@ const defaultBoardLabelColors = [
   '#3B82F6',
 ];
 
-// Cùng bảng và màu luôn có cùng ID để hai thiết bị không khởi tạo hai bộ mặc định.
 List<LabelModel> defaultBoardLabels(String boardId, {DateTime? createdAt}) => [
   for (final hex in defaultBoardLabelColors)
     LabelModel(

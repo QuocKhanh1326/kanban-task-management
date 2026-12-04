@@ -16,7 +16,6 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../../core/services/supabase_service.dart';
 import '../repositories/device_token_repository.dart';
 
-// Dịch vụ quản lý vòng đời Thông báo đẩy (Push Notification) qua Firebase Cloud Messaging (FCM)
 class PushNotificationService {
   PushNotificationService({
     FirebaseMessaging? messaging,
@@ -59,7 +58,6 @@ class PushNotificationService {
 
   bool get isInitialized => _isInitialized;
 
-  // Khởi tạo Firebase SDK, kênh thông báo cục bộ và các bộ lắng nghe sự kiện
   Future<void> initialize({
     FirebaseMessaging? messagingInstance,
     FlutterLocalNotificationsPlugin? localNotificationsPlugin,
@@ -132,7 +130,6 @@ class PushNotificationService {
     }
   }
 
-  // Yêu cầu cấp quyền nhận thông báo và cấu hình hiển thị Heads-up alert
   Future<void> _requestPermissions() async {
     if (_messaging == null) return;
     try {
@@ -150,7 +147,6 @@ class PushNotificationService {
     } catch (_) {}
   }
 
-  // Thiết lập kênh thông báo Android và cài đặt cho Local Notifications
   Future<void> _setupLocalNotificationChannel(int generation) async {
     if (_localNotifications == null) return;
 
@@ -220,7 +216,6 @@ class PushNotificationService {
     handleNotificationTap(data, isReplyAction: response.actionId == 'reply');
   }
 
-  // Xử lý hiển thị thông báo chuẩn Android Heads-up khi có tin nhắn gửi tới lúc app đang mở (Foreground)
   Future<void> _handleForegroundMessage(RemoteMessage message) async {
     final recipient =
         message.data['user_id']?.toString() ??

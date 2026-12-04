@@ -1,6 +1,5 @@
 import '../../domain/entities/board_member.dart';
 
-// Mô hình dữ liệu thành viên bảng ánh xạ bảng public.board_members
 class BoardMemberModel {
   final String id;
   final String boardId;
@@ -22,15 +21,12 @@ class BoardMemberModel {
     this.avatarUrl,
   });
 
-  // Tên hiển thị người dùng (ưu tiên fullName, sau đó email)
   String get name => (fullName != null && fullName!.isNotEmpty)
       ? fullName!
       : (email ?? 'Thành viên');
 
-  // Đường dẫn ảnh đại diện
   String get avatar => avatarUrl ?? '';
 
-  // Chuyển đổi từ bản ghi JSON của Supabase PostgREST kèm hồ sơ thành viên
   factory BoardMemberModel.fromMap(Map<String, dynamic> map) {
     final profile = map['profiles'] as Map<String, dynamic>?;
 
@@ -48,12 +44,10 @@ class BoardMemberModel {
     );
   }
 
-  // Chuyển đổi sang Map JSON
   Map<String, dynamic> toMap() {
     return {'id': id, 'board_id': boardId, 'user_id': userId, 'role': role};
   }
 
-  // Chuyển đổi sang Map để lưu trữ vào SQLite cục bộ (local_board_members)
   Map<String, dynamic> toLocalMap() {
     return {
       'id': id,
@@ -64,7 +58,6 @@ class BoardMemberModel {
     };
   }
 
-  // Khởi tạo từ Map đọc từ SQLite cục bộ (local_board_members)
   factory BoardMemberModel.fromLocalMap(Map<String, dynamic> map) {
     final profile = map['profiles'] as Map<String, dynamic>?;
     return BoardMemberModel(
@@ -82,7 +75,6 @@ class BoardMemberModel {
     );
   }
 
-  // Tạo bản sao với các thuộc tính được thay thế
   BoardMemberModel copyWith({
     String? id,
     String? boardId,

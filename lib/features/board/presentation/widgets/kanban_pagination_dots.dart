@@ -54,5 +54,3 @@ class KanbanPaginationDots extends StatelessWidget {
     );
   }
 }
-
-// Widget hiển thị cột Kanban khi đang được kéo (Feedback trong Overlay, độc lập hoàn toàn không phụ thuộc Provider)

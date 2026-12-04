@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../../domain/entities/board.dart';
 
-// Thẻ hiển thị bảng đã ghim sao trong thanh cuộn ngang
 class StarredBoardCardWidget extends StatelessWidget {
   final Board board;
   final VoidCallback onTap;
@@ -68,7 +67,6 @@ class StarredBoardCardWidget extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // 1. Hang tren: Category Tag & Star Button
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
@@ -109,7 +107,6 @@ class StarredBoardCardWidget extends StatelessWidget {
                   ],
                 ),
 
-                // Hàng dưới: tiêu đề, thanh ngăn và tiến độ hoàn thành
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [

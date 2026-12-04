@@ -32,14 +32,12 @@ class ThemeCubit extends Cubit<ThemeMode> {
   Future<bool> selectMode(ThemeMode mode) {
     if (isClosed) return Future.value(false);
     emit(mode);
-    // Ghi lần lượt để yêu cầu cũ không hoàn tất sau và đè lựa chọn mới.
     return _lastWrite = _lastWrite.then((_) async {
       try {
         _preferences ??= SharedPreferencesAsync();
         await _preferences!.setString(preferenceKey, mode.name);
         return true;
       } catch (_) {
-        // Giữ lựa chọn trong phiên và trả lỗi cho nơi hiển thị thông báo.
         return false;
       }
     });

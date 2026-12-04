@@ -12,7 +12,6 @@ import '../../domain/repositories/comment_repository.dart';
 import 'comment_event.dart';
 import 'comment_state.dart';
 
-// BLoC quản lý hội thoại bình luận, nhật ký hoạt động và đồng bộ Realtime
 class CommentBloc extends Bloc<CommentEvent, CommentState> {
   final CommentRepository repository;
   final bool realtimeManagedByApp;
@@ -102,7 +101,6 @@ class CommentBloc extends Bloc<CommentEvent, CommentState> {
 
         if (emit.isDone || state is! CommentLoaded) return;
         final latest = state as CommentLoaded;
-        // Chống trùng lặp bình luận theo mã định danh
         final exists = latest.comments.any((c) => c.id == newComment.id);
         final updatedComments = exists
             ? latest.comments
@@ -241,7 +239,6 @@ class CommentBloc extends Bloc<CommentEvent, CommentState> {
   ) {
     final currentState = state;
     if (currentState is CommentLoaded) {
-      // Chống trùng lặp nhật ký hoạt động theo id
       final exists = currentState.activityLogs.any((a) => a.id == event.log.id);
       if (!exists) {
         final updated = [...currentState.activityLogs, event.log]

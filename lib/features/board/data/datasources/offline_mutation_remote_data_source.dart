@@ -6,7 +6,6 @@ import '../../../../core/database/app_database.dart';
 import '../sync/pending_mutation_model.dart';
 import '../sync/mutation_types.dart';
 
-/// Ánh xạ lệnh cục bộ sang đúng hợp đồng RLS và kiểu dữ liệu máy chủ.
 class OfflineMutationRemoteDataSource {
   final SupabaseClient client;
   OfflineMutationRemoteDataSource(this.client);
@@ -19,7 +18,6 @@ class OfflineMutationRemoteDataSource {
       await _send(mutation);
     } on PostgrestException catch (error) {
       if (!['PGRST301', 'PGRST303', '401'].contains(error.code)) rethrow;
-      // Chỉ làm mới một lần; SDK tiếp tục quản lý vòng đời phiên thông thường.
       AppDatabase.checkSession();
       await client.auth.refreshSession();
       AppDatabase.checkSession();
@@ -300,13 +298,11 @@ class OfflineMutationRemoteDataSource {
       try {
         await execute(client.from(table).insert(data).select('id').single());
       } on PostgrestException catch (error) {
-        // Bản ghi có thể commit sau GET nhưng trước INSERT của lượt gửi lại.
         if (error.code != '23505' || !await alreadyCreated()) rethrow;
       }
       return;
     }
 
-    // Không gửi các trường cục bộ; một thay đổi chỉ có ưu tiên không cần PATCH.
     if (data.isEmpty) return;
     final existing = await execute(
       client

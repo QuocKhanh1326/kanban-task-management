@@ -5,7 +5,6 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-/// Hợp đồng đọc/ghi khóa-giá trị để tách biệt tầng lưu trữ và hỗ trợ kiểm thử.
 abstract class AuthKeyValueStore {
   Future<String?> read(String key);
 
@@ -14,7 +13,6 @@ abstract class AuthKeyValueStore {
   Future<void> delete(String key);
 }
 
-/// Kho lưu trữ mã hóa dựa trên Android KeyStore / iOS Keychain.
 class FlutterSecureKeyValueStore implements AuthKeyValueStore {
   FlutterSecureKeyValueStore({FlutterSecureStorage? storage})
     : _storage =
@@ -39,7 +37,6 @@ class FlutterSecureKeyValueStore implements AuthKeyValueStore {
   Future<void> delete(String key) => _storage.delete(key: key);
 }
 
-/// Kho SharedPreferences cũ dùng để chuyển đổi phiên an toàn và dọn sạch khi đăng xuất.
 class SharedPrefsKeyValueStore implements AuthKeyValueStore {
   SharedPreferences? _prefs;
 
@@ -66,10 +63,6 @@ class SharedPrefsKeyValueStore implements AuthKeyValueStore {
   }
 }
 
-/// Kho lưu phiên Supabase mã hóa, tự động chuyển đổi an toàn từ SharedPreferences cũ.
-///
-/// Lưu ý phạm vi: chỉ mã hóa phiên xác thực (token); cơ sở dữ liệu SQLite và
-/// các tệp ngoại tuyến vẫn được lưu riêng theo từng tài khoản trên thiết bị.
 class SecureAuthLocalStorage extends LocalStorage {
   SecureAuthLocalStorage({
     required this.persistSessionKey,
@@ -78,7 +71,6 @@ class SecureAuthLocalStorage extends LocalStorage {
   }) : _secureStore = secureStore ?? FlutterSecureKeyValueStore(),
        _legacyStore = legacyStore ?? SharedPrefsKeyValueStore();
 
-  /// Khóa mặc định khớp chính xác định dạng của supabase_flutter để chuyển đổi phiên cũ.
   factory SecureAuthLocalStorage.forSupabaseUrl(
     String supabaseUrl, {
     AuthKeyValueStore? secureStore,
@@ -96,10 +88,8 @@ class SecureAuthLocalStorage extends LocalStorage {
   final AuthKeyValueStore _secureStore;
   final AuthKeyValueStore _legacyStore;
 
-  /// Cờ đánh dấu đăng xuất chưa xóa trọn kho, ngăn phục hồi lại phiên cũ ở lần mở sau.
   String get _loggedOutKey => '${persistSessionKey}__logged_out';
 
-  /// Xác thực chuỗi JSON bằng chính bộ giải mã `Session.fromJson` của SDK Supabase.
   static bool isValidSessionJson(String? raw) {
     if (raw == null || raw.trim().isEmpty) return false;
     try {
@@ -159,7 +149,6 @@ class SecureAuthLocalStorage extends LocalStorage {
     try {
       secureValue = await _secureStore.read(persistSessionKey);
     } catch (_) {
-      // Nếu kho bảo mật tạm lỗi khi khởi động, giữ nguyên bản cũ (nếu có) để không mất phiên.
       return;
     }
 
@@ -174,18 +163,15 @@ class SecureAuthLocalStorage extends LocalStorage {
       return;
     }
 
-    // Chỉ xóa bản cũ khi bản trong kho bảo mật thực sự đọc được bởi SDK.
     if (isValidSessionJson(secureValue)) {
       await _safeDeleteLegacy();
       return;
     }
 
-    // Nếu bản cũ không đọc được bởi SDK thì không ghi đè kho bảo mật.
     if (!isValidSessionJson(legacyValue)) {
       return;
     }
 
-    // Chuyển đổi an toàn: ghi vào kho bảo mật -> đọc kiểm chứng khớp 100% và đọc được -> mới xóa bản cũ.
     try {
       await _secureStore.write(persistSessionKey, legacyValue);
       final verified = await _secureStore.read(persistSessionKey);
@@ -249,8 +235,6 @@ class SecureAuthLocalStorage extends LocalStorage {
 
   @override
   Future<void> removePersistedSession() async {
-    // Đánh dấu đăng xuất trước để ngay cả khi lỗi xóa bị SDK bắt và bỏ qua,
-    // lần khởi động sau cũng tuyệt đối không phục hồi lại phiên cũ.
     try {
       await _legacyStore.write(_loggedOutKey, '1');
     } catch (_) {}
@@ -262,7 +246,6 @@ class SecureAuthLocalStorage extends LocalStorage {
       await _secureStore.delete(persistSessionKey);
     } catch (error) {
       secureError = error;
-      // Dự phòng ghi đè rỗng để hủy dữ liệu phiên nếu chỉ thao tác delete gặp lỗi.
       try {
         await _secureStore.write(persistSessionKey, '');
       } catch (_) {}
@@ -278,7 +261,6 @@ class SecureAuthLocalStorage extends LocalStorage {
       throw secureError ?? legacyError!;
     }
 
-    // Xác minh sau khi xóa: không được còn phiên sót ở bất kỳ kho nào.
     final remainingSecure = await _secureStore.read(persistSessionKey);
     final remainingLegacy = await _legacyStore.read(persistSessionKey);
     if ((remainingSecure != null && remainingSecure.isNotEmpty) ||
@@ -300,7 +282,6 @@ class SecureAuthLocalStorage extends LocalStorage {
   }
 }
 
-/// Kho lưu PKCE code verifier mã hóa, có đọc dự phòng và dọn sạch bản cũ ở SharedPreferences.
 class SecurePkceAsyncStorage extends GotrueAsyncStorage {
   SecurePkceAsyncStorage({
     AuthKeyValueStore? secureStore,

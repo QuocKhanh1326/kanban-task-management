@@ -11,10 +11,8 @@ abstract class ColumnRepository {
 
   Stream<List<BoardColumn>> watchColumns(String boardId);
 
-  /// Lấy danh sách cột từ bộ nhớ đệm RAM (0ms) nếu đã từng nạp trước đó.
   List<BoardColumn>? getCachedColumns(String boardId) => null;
 
-  /// Không truyền vị trí thì thêm cuối theo dữ liệu cục bộ mới nhất.
   Future<BoardColumn> createColumn({
     required String boardId,
     required String title,

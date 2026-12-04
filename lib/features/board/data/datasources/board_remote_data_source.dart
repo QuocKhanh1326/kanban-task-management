@@ -9,7 +9,6 @@ import '../models/board_model.dart';
 import '../models/column_model.dart';
 import '../../domain/entities/board_invitation.dart';
 
-// Giao diện nguồn dữ liệu thao tác với bảng và cột qua Supabase PostgREST
 abstract class BoardRemoteDataSource {
   Future<BoardInvitation?> getBoardInvitation(String id);
   Future<List<BoardInvitation>> getPendingBoardInvitations(String boardId);
@@ -70,7 +69,6 @@ abstract class BoardRemoteDataSource {
   Future<void> removeBoardMember(String memberId);
 }
 
-// Triển khai BoardRemoteDataSource trực tiếp trên Supabase PostgREST
 class BoardRemoteDataSourceImpl implements BoardRemoteDataSource {
   final SupabaseClient client;
 
@@ -79,14 +77,12 @@ class BoardRemoteDataSourceImpl implements BoardRemoteDataSource {
   @override
   Future<List<BoardModel>> getBoards({DateTime? lastSyncedAt}) async {
     AppDatabase.checkSession();
-    // RLS trên Supabase sẽ tự động lọc các bảng người dùng có quyền truy cập
     final rows = await fetchDeltaRows(
       () => client
           .from('boards')
           .select(
             'id, title, description, background_color, background_image, is_private, is_archived, owner_id, created_at, updated_at',
           ),
-      // Quyền thành viên có thể đổi mà thời gian cập nhật bảng không đổi.
     );
     final summaries = <String, Map<String, dynamic>>{};
     if (rows.isNotEmpty) {
@@ -148,7 +144,6 @@ class BoardRemoteDataSourceImpl implements BoardRemoteDataSource {
       throw const AuthException('Nguoi dung chua dang nhap.');
     }
 
-    // 1. Tạo bản ghi Bảng mới
     final boardData = {
       'title': title.trim(),
       if (description != null && description.trim().isNotEmpty)
@@ -165,7 +160,6 @@ class BoardRemoteDataSourceImpl implements BoardRemoteDataSource {
         .single();
     final newBoard = BoardModel.fromMap(boardResponse);
 
-    // 2. Thêm chủ sở hữu vào bảng trung gian board_members với vai trò OWNER
     await client.from('board_members').insert({
       'board_id': newBoard.id,
       'user_id': currentUserId,

@@ -5,7 +5,6 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../models/card_model.dart';
 
-// Giao diện nguồn dữ liệu thao tác với Thẻ công việc qua Supabase PostgREST
 abstract class CardRemoteDataSource {
   Future<List<CardModel>> getCards(String boardId, {DateTime? lastSyncedAt});
 
@@ -31,7 +30,6 @@ abstract class CardRemoteDataSource {
   Future<void> deleteCard(String cardId);
 }
 
-// Triển khai CardRemoteDataSource trực tiếp trên Supabase PostgREST
 class CardRemoteDataSourceImpl implements CardRemoteDataSource {
   static const selection = '''
           id, column_id, board_id, title, description, position,

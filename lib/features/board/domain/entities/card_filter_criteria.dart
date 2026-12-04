@@ -1,6 +1,5 @@
 import 'kanban_card.dart';
 
-// Mô hình tiêu chí lọc và tìm kiếm thẻ công việc trên bảng Kanban
 class CardFilterCriteria {
   final String searchQuery;
   final Set<String> priorities;
@@ -20,7 +19,6 @@ class CardFilterCriteria {
 
   static const empty = CardFilterCriteria();
 
-  /// Chỉ số vùng đang hiển thị phải được đổi sang thứ tự đầy đủ trước khi ghi.
   int resolveDropIndex(
     List<KanbanCard> cards, {
     required String movedCardId,
@@ -46,7 +44,6 @@ class CardFilterCriteria {
         : ordered.indexOf(visible[index]);
   }
 
-  // Kiểm tra bộ lọc có đang trong trạng thái mặc định hay không
   bool get isEmpty =>
       searchQuery.trim().isEmpty &&
       priorities.isEmpty &&
@@ -55,7 +52,6 @@ class CardFilterCriteria {
       labelIds.isEmpty &&
       (dueDate.toLowerCase() == 'all');
 
-  // Đếm tổng số lượng tiêu chí lọc đang được kích hoạt
   int get activeFilterCount {
     int count = 0;
     if (searchQuery.trim().isNotEmpty) count++;
@@ -67,11 +63,9 @@ class CardFilterCriteria {
     return count;
   }
 
-  // Kiểm tra một thẻ có thỏa mãn đồng thời tất cả các tiêu chí lọc đang áp dụng
   bool matches(KanbanCard card, {DateTime? now}) {
     if (isEmpty) return true;
 
-    // 1. Lọc theo từ khóa tìm kiếm (tiêu đề, mô tả hoặc tên nhãn)
     if (searchQuery.trim().isNotEmpty) {
       final query = searchQuery.trim().toLowerCase();
       final inTitle = card.title.toLowerCase().contains(query);
@@ -84,7 +78,6 @@ class CardFilterCriteria {
       if (!inTitle && !inDesc && !inLabels) return false;
     }
 
-    // 2. Lọc theo Trạng thái hoàn thành (Hoàn tất / Chưa hoàn tất)
     if (completionStatuses.isNotEmpty) {
       final isComp = card.isCompleted;
       final hasCompleted = completionStatuses.contains('completed');
@@ -93,7 +86,6 @@ class CardFilterCriteria {
       if (hasUncompleted && !hasCompleted && isComp) return false;
     }
 
-    // 3. Lọc theo Mức độ ưu tiên (Priority)
     if (priorities.isNotEmpty) {
       final cardPriority = (card.priority ?? 'MEDIUM').toUpperCase();
       final matchesPriority = priorities.contains(cardPriority);
@@ -114,19 +106,16 @@ class CardFilterCriteria {
       if (!matchesPriority && !matchesLabel) return false;
     }
 
-    // 4. Lọc theo người được giao thẻ.
     if (assigneeIds.isNotEmpty &&
         !card.assignees.any((assignee) => assigneeIds.contains(assignee.id))) {
       return false;
     }
 
-    // 5. Lọc theo định danh nhãn của bảng.
     if (labelIds.isNotEmpty &&
         !card.labels.any((label) => labelIds.contains(label.id))) {
       return false;
     }
 
-    // 6. Lọc theo Hạn chót (Due Date)
     final normalizedDue = dueDate.toLowerCase();
     final deadline = card.dueDate;
     if (normalizedDue == 'none') return deadline == null;
@@ -171,7 +160,6 @@ class CardFilterCriteria {
     return true;
   }
 
-  // Tạo bản sao với các thuộc tính cập nhật mới
   CardFilterCriteria copyWith({
     String? searchQuery,
     Set<String>? priorities,

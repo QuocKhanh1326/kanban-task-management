@@ -5,7 +5,6 @@ import '../../../../core/errors/failures.dart';
 import '../../../../core/services/network_info_service.dart';
 import '../datasources/board_remote_data_source.dart';
 
-/// Lời mời cần mạng và phải giữ đúng phiên trong suốt thao tác.
 Future<T> runInvitationRequest<T>(
   NetworkInfoService network,
   Future<T> Function() request,

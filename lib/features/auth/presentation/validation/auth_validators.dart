@@ -1,4 +1,3 @@
-// Lớp tiện ích kiểm tra tính hợp lệ của dữ liệu đầu vào
 class AuthValidators {
   AuthValidators._();
 
@@ -7,7 +6,6 @@ class AuthValidators {
   static final _digitRegex = RegExp(r'[0-9]');
   static final _specialRegex = RegExp(r'[^a-zA-Z0-9\s]');
 
-  // Kiểm tra định dạng email hợp lệ
   static String? validateEmail(String? value) {
     if (value == null || value.trim().isEmpty) {
       return 'Vui lòng nhập email.';
@@ -21,7 +19,6 @@ class AuthValidators {
     return null;
   }
 
-  // Kiểm tra mật khẩu đăng nhập (giữ tối thiểu 6 ký tự để tương thích tài khoản cũ)
   static String? validatePassword(String? value) {
     if (value == null || value.isEmpty) {
       return 'Vui lòng nhập mật khẩu.';
@@ -32,8 +29,6 @@ class AuthValidators {
     return null;
   }
 
-  // Kiểm tra mật khẩu mới (Đăng ký, Đổi mật khẩu, Đặt lại mật khẩu) theo SRS FR-01.3:
-  // tối thiểu 8 ký tự, gồm chữ hoa, chữ thường, chữ số và ký tự đặc biệt.
   static String? validateNewPassword(String? value) {
     if (value == null || value.isEmpty) {
       return 'Vui lòng nhập mật khẩu.';
@@ -50,7 +45,6 @@ class AuthValidators {
     return null;
   }
 
-  // Kiểm tra họ tên không được để trống
   static String? validateFullName(String? value) {
     if (value == null || value.trim().isEmpty) {
       return 'Vui lòng nhập họ và tên.';
@@ -58,7 +52,6 @@ class AuthValidators {
     return null;
   }
 
-  // Kiểm tra mật khẩu xác nhận trùng khớp (tương thích các lời gọi cũ)
   static String? validateConfirmPassword(
     String? value,
     String originalPassword,
@@ -75,7 +68,6 @@ class AuthValidators {
     return null;
   }
 
-  // Kiểm tra xác nhận mật khẩu mới trùng khớp và đạt chuẩn bảo mật mới
   static String? validateConfirmNewPassword(
     String? value,
     String originalPassword,

@@ -8,7 +8,6 @@ import '../features/auth/presentation/bloc/auth_state.dart';
 import '../features/splash/presentation/screens/splash_screen.dart';
 import 'auth_gate.dart';
 
-// Ghép màn hình khởi động với trạng thái phiên và màn hình đích của ứng dụng.
 class AppSplashScreen extends StatelessWidget {
   final Duration totalDuration;
 
@@ -33,7 +32,7 @@ class AppSplashScreen extends StatelessWidget {
           .firstWhere(isResolved)
           .timeout(const Duration(seconds: 4));
     } on TimeoutException {
-      // AuthGate tiếp tục xử lý trạng thái xác thực.
+      // Bỏ qua khi hết thời gian chờ.
     } catch (_) {
       // Không để lỗi kiểm tra phiên chặn splash vô thời hạn.
     }

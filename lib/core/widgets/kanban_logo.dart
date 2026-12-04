@@ -47,8 +47,6 @@ class KanbanLogoPaths {
 class KanbanLogo extends StatelessWidget {
   final double size;
 
-  // Giữ tham số để tương thích với các chỗ đang sử dụng.
-  // Bản web không có bloom nên painter không thêm quầng sáng.
   final bool showGlow;
 
   const KanbanLogo({super.key, this.size = 72.0, this.showGlow = false});
@@ -70,18 +68,8 @@ class KanbanLogo extends StatelessWidget {
 }
 
 class KanbanLogoPainter extends CustomPainter {
-  /// Tiến trình tuyến tính của phần giới thiệu: 0..1.
-  ///
-  /// Với phần giới thiệu 6 giây:
-  /// - Viền trắng: 0,60s -> 2,16s.
-  /// - Viền xanh: 1,26s -> 2,58s.
-  /// - Viền kim cương: 1,80s -> 2,76s.
-  /// - Khối trắng: 1,92s -> 3,00s.
-  /// - Khối xanh: 2,34s -> 3,30s.
-  /// - Khối kim cương: 2,64s -> 3,48s.
   final double progress;
 
-  // Giữ API cũ; không thêm glow để khớp bản web.
   final bool showGlow;
 
   final Brightness brightness;
@@ -101,8 +89,6 @@ class KanbanLogoPainter extends CustomPainter {
 
   static final Path _detailPath = KanbanLogoPaths.getDetailPath();
 
-  // Tương ứng SVG:
-  // x1="80" y1="32" x2="280" y2="328"
   static final ui.Shader _whiteShader = ui.Gradient.linear(
     const Offset(80, 32),
     const Offset(280, 328),
@@ -116,8 +102,6 @@ class KanbanLogoPainter extends CustomPainter {
     const [Colors.black, Colors.black],
   );
 
-  // Tương ứng SVG:
-  // x1="40" y1="140" x2="205" y2="200"
   static final ui.Shader _blueShader = ui.Gradient.linear(
     const Offset(40, 140),
     const Offset(205, 200),
@@ -159,8 +143,6 @@ class KanbanLogoPainter extends CustomPainter {
 
     final time = _clamp01(progress);
 
-    // Giữ nguyên viewBox 320x360 của SVG web.
-    // Không crop sát bounding box của chữ.
     final scale = math.min(
       size.width / _viewBoxWidth,
       size.height / _viewBoxHeight,
@@ -174,7 +156,6 @@ class KanbanLogoPainter extends CustomPainter {
     canvas.translate(dx, dy);
     canvas.scale(scale);
 
-    // CSS animation-timing-function: ease-in-out.
     final whiteFillProgress = _interval(
       time,
       0.32,
@@ -196,13 +177,9 @@ class KanbanLogoPainter extends CustomPainter {
       curve: Curves.easeInOut,
     );
 
-    // Viền được vẽ trước phần fill, giống thứ tự SVG.
     _paintConstruction(canvas, time);
 
-    // Thân trắng: mở từ dưới lên + tăng opacity.
     if (whiteFillProgress > 0.0) {
-      // CSS clip-path áp dụng trên viewBox 320x360,
-      // không chỉ trên bounding box của path.
       final revealTop = _viewBoxHeight * (1.0 - whiteFillProgress);
 
       canvas.save();
@@ -222,8 +199,6 @@ class KanbanLogoPainter extends CustomPainter {
       canvas.restore();
     }
 
-    // Ruy băng xanh:
-    // translate(-12, 12) -> translate(0, 0).
     if (blueFillProgress > 0.0) {
       final remaining = 1.0 - blueFillProgress;
 
@@ -236,8 +211,6 @@ class KanbanLogoPainter extends CustomPainter {
       canvas.restore();
     }
 
-    // Kim cương:
-    // translate(-8, 8) -> translate(0, 0).
     if (detailFillProgress > 0.0) {
       final remaining = 1.0 - detailFillProgress;
 
@@ -254,7 +227,6 @@ class KanbanLogoPainter extends CustomPainter {
   }
 
   void _paintConstruction(Canvas canvas, double time) {
-    // CSS: opacity .65 tới 43%, sau đó về 0 ở 56%.
     final traceOpacity = 0.65 * (1.0 - _interval(time, 0.43, 0.56));
 
     if (traceOpacity <= 0.0) {

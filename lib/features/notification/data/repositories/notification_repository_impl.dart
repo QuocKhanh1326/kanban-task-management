@@ -5,7 +5,6 @@ import '../datasources/notification_remote_data_source.dart';
 import '../../domain/entities/app_notification.dart';
 import '../../domain/repositories/notification_repository.dart';
 
-// Triển khai NotificationRepository xử lý ngoại lệ và ánh xạ kết quả với Either<Failure, ...>
 class NotificationRepositoryImpl implements NotificationRepository {
   final NotificationRemoteDataSource remoteDataSource;
   final SupabaseClient? client;

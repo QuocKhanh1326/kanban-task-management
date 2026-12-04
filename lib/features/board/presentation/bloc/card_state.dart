@@ -2,22 +2,18 @@ import 'package:flutter/foundation.dart';
 
 import '../../domain/entities/kanban_card.dart';
 
-// Các trạng thái phản hồi từ CardBloc
 abstract class CardState {
   const CardState();
 }
 
-// Trạng thái khởi tạo
 class CardInitial extends CardState {
   const CardInitial();
 }
 
-// Đang xử lý tải hoặc tác vụ thẻ
 class CardLoading extends CardState {
   const CardLoading();
 }
 
-// Đã tải danh sách thẻ thành công (hỗ trợ Optimistic UI)
 class CardLoaded extends CardState {
   final List<KanbanCard> cards;
 
@@ -33,7 +29,6 @@ class CardLoaded extends CardState {
   int get hashCode => Object.hashAll(cards);
 }
 
-// Lỗi xảy ra khi thao tác thẻ
 class CardFailureState extends CardState {
   final String message;
   final bool accessDenied;

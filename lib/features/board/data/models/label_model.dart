@@ -1,6 +1,5 @@
 import '../../domain/entities/board_label.dart';
 
-// Mô hình dữ liệu Nhãn phân loại (Label) tương thích bảng public.labels
 class LabelModel {
   final String id;
   final String boardId;
@@ -16,7 +15,6 @@ class LabelModel {
     this.createdAt,
   });
 
-  // Chuyển đổi từ Map JSON của Supabase PostgREST
   factory LabelModel.fromMap(Map<String, dynamic> map) {
     return LabelModel(
       id: map['id'] as String,
@@ -29,12 +27,10 @@ class LabelModel {
     );
   }
 
-  // Chuyển đổi sang Map JSON để INSERT hoặc UPDATE vào Supabase
   Map<String, dynamic> toMap() {
     return {'id': id, 'board_id': boardId, 'name': name, 'color_hex': colorHex};
   }
 
-  // Chuyển đổi sang Map để lưu trữ vào SQLite cục bộ (local_labels)
   Map<String, dynamic> toLocalMap() {
     return {
       'id': id,
@@ -45,7 +41,6 @@ class LabelModel {
     };
   }
 
-  // Khởi tạo từ Map đọc từ SQLite cục bộ (local_labels)
   factory LabelModel.fromLocalMap(Map<String, dynamic> map) {
     return LabelModel(
       id: map['id'] as String,
@@ -58,7 +53,6 @@ class LabelModel {
     );
   }
 
-  // Tạo bản sao cập nhật linh hoạt
   LabelModel copyWith({
     String? id,
     String? boardId,

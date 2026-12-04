@@ -5,7 +5,6 @@ class AuthRedirect {
   static const _emailLinkFragment = 'email-link';
   static const _facebookLinkFragment = 'facebook-link';
 
-  /// Callback xác thực di động chỉ dùng HTTPS App Links.
   static String get mobileCallback =>
       'https://${AppLinkConfig.normalizedHost}$_httpsCallbackPath';
 

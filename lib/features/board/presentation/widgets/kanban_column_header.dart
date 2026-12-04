@@ -145,7 +145,6 @@ class _KanbanColumnHeaderState extends State<KanbanColumnHeader> {
                   ),
                 ),
               const SizedBox(width: 8),
-              // Badge đếm số lượng thẻ (nằm ngay kế bên tiêu đề cột)
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                 decoration: BoxDecoration(
@@ -169,7 +168,6 @@ class _KanbanColumnHeaderState extends State<KanbanColumnHeader> {
         ),
         if (!widget.readOnly) ...[
           const SizedBox(width: 4),
-          // Nút Thêm nhanh thẻ (+) trên Header cột
           IconButton(
             padding: EdgeInsets.zero,
             constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
@@ -181,7 +179,6 @@ class _KanbanColumnHeaderState extends State<KanbanColumnHeader> {
             onPressed: () => widget.onCreateCard(),
             tooltip: 'Thêm thẻ',
           ),
-          // Menu 3 chấm (⋮)
           PopupMenuButton<String>(
             padding: EdgeInsets.zero,
             constraints: const BoxConstraints(minWidth: 28, minHeight: 28),

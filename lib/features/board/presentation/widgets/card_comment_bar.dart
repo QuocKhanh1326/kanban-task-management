@@ -51,7 +51,6 @@ class CardCommentBar extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          // Banner hiển thị thông tin người đang được trả lời
           if (replyingToUserName != null)
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
@@ -246,5 +245,3 @@ class CardCommentBar extends StatelessWidget {
     );
   }
 }
-
-// Lớp giả lập Repository phục vụ môi trường kiểm thử khi Supabase chưa khởi tạo

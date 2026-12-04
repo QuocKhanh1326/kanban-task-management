@@ -14,7 +14,6 @@ import '../bloc/auth_event.dart';
 import '../bloc/auth_state.dart';
 import '../widgets/auth_text_field.dart';
 
-// Màn hình Đăng ký tài khoản mới
 class SignupScreen extends StatefulWidget {
   const SignupScreen({super.key});
 
@@ -71,7 +70,6 @@ class _SignupScreenState extends State<SignupScreen> {
                 setState(() => _formError = state.message);
               }
             } else if (state is AuthAuthenticated) {
-              // SDK và yêu cầu kiểm tra phiên có thể cùng xác nhận đăng nhập.
               Navigator.of(context).popUntil((route) => route.isFirst);
             }
           },
@@ -91,7 +89,6 @@ class _SignupScreenState extends State<SignupScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    // Nút mũi tên quay lại (<-)
                     Align(
                       alignment: Alignment.centerLeft,
                       child: Transform.translate(
@@ -128,7 +125,6 @@ class _SignupScreenState extends State<SignupScreen> {
                     ),
                     const SizedBox(height: 24),
 
-                    // Ô nhập Họ và tên
                     AuthTextField(
                       controller: _fullNameController,
                       label: 'Họ và tên',
@@ -148,7 +144,6 @@ class _SignupScreenState extends State<SignupScreen> {
                     ),
                     const SizedBox(height: 18),
 
-                    // Ô nhập Email
                     AuthTextField(
                       controller: _emailController,
                       label: 'Email',
@@ -169,7 +164,6 @@ class _SignupScreenState extends State<SignupScreen> {
                     ),
                     const SizedBox(height: 18),
 
-                    // Ô nhập Mật khẩu
                     AuthPasswordField(
                       controller: _passwordController,
                       label: 'MẬT KHẨU',
@@ -179,7 +173,6 @@ class _SignupScreenState extends State<SignupScreen> {
                     ),
                     const SizedBox(height: 18),
 
-                    // Ô nhập Nhập lại mật khẩu
                     AuthPasswordField(
                       controller: _confirmPasswordController,
                       label: 'NHẬP LẠI MẬT KHẨU',
@@ -193,7 +186,6 @@ class _SignupScreenState extends State<SignupScreen> {
                     ),
                     const SizedBox(height: 16),
 
-                    // Đồng ý điều khoản sử dụng
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
@@ -243,7 +235,6 @@ class _SignupScreenState extends State<SignupScreen> {
                       ),
                     if (_formError case final message? when !isLoading)
                       AuthFormError(message),
-                    // Nút gửi biểu mẫu đăng ký
                     Container(
                       height: 52,
                       decoration: BoxDecoration(
@@ -302,7 +293,6 @@ class _SignupScreenState extends State<SignupScreen> {
                     ),
                     const SizedBox(height: 28),
 
-                    // Chân trang chuyển sang đăng nhập
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [

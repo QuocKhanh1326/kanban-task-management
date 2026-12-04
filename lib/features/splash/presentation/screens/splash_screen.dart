@@ -27,7 +27,6 @@ class SplashScreen extends StatefulWidget {
 
 class _SplashScreenState extends State<SplashScreen>
     with SingleTickerProviderStateMixin {
-  // Mặc định: 6 giây giới thiệu và 1,2 giây chuyển nền.
   static const double _introEnd = 5 / 6;
 
   Color get _darkBackground => Theme.of(context).brightness == Brightness.dark
@@ -35,7 +34,6 @@ class _SplashScreenState extends State<SplashScreen>
       : Theme.of(context).colorScheme.surfaceContainerHigh;
   Color get _loginBackground => Theme.of(context).scaffoldBackgroundColor;
 
-  // Chỉ hiện nội dung trang mới sau khi logo đã biến mất.
   static const Duration _pageRevealDuration = Duration(milliseconds: 550);
 
   late final AnimationController _controller;
@@ -87,11 +85,9 @@ class _SplashScreenState extends State<SplashScreen>
     try {
       await widget.waitUntilReady();
     } catch (_) {
-      // Màn hình đích tiếp tục xử lý trạng thái chuẩn bị của ứng dụng.
     }
   }
 
-  // Nạp trước các biến thể font Inter cần thiết vào RAM để tránh hiện tượng giật chữ khi vào LoginScreen
   void _preloadFonts() {
     AppTypography.preload();
   }
@@ -111,12 +107,10 @@ class _SplashScreenState extends State<SplashScreen>
     );
 
     try {
-      // 1. Vẽ logo, thu nhỏ, nhấc lên và hiện tên.
       await _controller
           .animateTo(_introEnd, duration: introDuration, curve: Curves.linear)
           .orCancel;
 
-      // Chờ ứng dụng sẵn sàng trước khi chuyển cảnh
       await readyFuture;
 
       if (!mounted || _navigationStarted) {
@@ -125,9 +119,6 @@ class _SplashScreenState extends State<SplashScreen>
 
       _navigationStarted = true;
 
-      // 2. Tên trượt xuống, logo hạ về giữa rồi nở và mờ.
-      // Nền chuyển tối -> xám -> sáng.
-      // Chưa điều hướng, nên nội dung Login chưa xuất hiện.
       await _controller
           .animateTo(1.0, duration: exitDuration, curve: Curves.linear)
           .orCancel;
@@ -136,16 +127,12 @@ class _SplashScreenState extends State<SplashScreen>
         return;
       }
 
-      // Đảm bảo khung hình cuối với nền sáng đã được vẽ
-      // trước khi bắt đầu hiện nội dung trang tiếp theo.
       await WidgetsBinding.instance.endOfFrame;
 
       if (!mounted) {
         return;
       }
 
-      // 3. Logo đã biến mất hoàn toàn.
-      // Bây giờ mới fade nội dung trang tiếp theo vào.
       unawaited(
         Navigator.of(context).pushReplacement<void, void>(
           PageRouteBuilder<void>(
@@ -176,8 +163,6 @@ class _SplashScreenState extends State<SplashScreen>
                     ),
                   );
 
-                  // Nền sáng luôn hiện đầy đủ.
-                  // Chỉ trang đích fade/slide nhẹ phía trên nền.
                   return ColoredBox(
                     color: Theme.of(context).scaffoldBackgroundColor,
                     child: FadeTransition(
@@ -193,11 +178,10 @@ class _SplashScreenState extends State<SplashScreen>
         ),
       );
     } on TickerCanceled {
-      // Widget đã bị gỡ khỏi cây trong lúc animation chạy.
+      // Màn hình đã bị hủy trước khi hoạt ảnh kết thúc.
     }
   }
 
-  // Logo tăng kích thước liên tục trong chuyển cảnh.
   double _exitScale(double time) {
     if (time <= 0.20) {
       return _mix(0.70, 0.74, _progress(time, 0.0, 0.20));
@@ -234,7 +218,6 @@ class _SplashScreenState extends State<SplashScreen>
     return _mix(0.55, 0.0, _progress(time, 0.75, 0.95));
   }
 
-  // Nền chuyển riêng, không fade cả màn hình sang Login.
   Color _exitBackground(double time) {
     if (time <= 0.45) {
       return _darkBackground;
@@ -287,7 +270,6 @@ class _SplashScreenState extends State<SplashScreen>
         double wordmarkOpacity = wordmarkEnterProgress;
 
         if (isExiting) {
-          // Tên trượt xuống và biến mất trong 300 ms đầu của đoạn chuyển cảnh mặc định.
           final wordmarkExitProgress = _progress(
             exitTime,
             0.0,
@@ -299,7 +281,6 @@ class _SplashScreenState extends State<SplashScreen>
 
           wordmarkOpacity = 1.0 - wordmarkExitProgress;
 
-          // Logo hạ về giữa, đồng thời bắt đầu lớn nhẹ.
           if (exitTime <= 0.20) {
             logoY = _mix(-40.0, -10.0, _progress(exitTime, 0.0, 0.20));
           } else {

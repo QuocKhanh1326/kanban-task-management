@@ -7,7 +7,6 @@ import '../../../../core/theme/app_theme.dart';
 import '../../domain/entities/board_label.dart';
 import 'label_list_content.dart';
 
-// Bảng màu của hộp thoại tạo và sửa nhãn.
 const List<Map<String, String>> kLabelPalette = [
   {'name': 'Xanh dương', 'hex': '#2563EB'},
   {'name': 'Xanh ngọc', 'hex': '#0D9488'},

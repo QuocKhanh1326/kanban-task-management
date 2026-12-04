@@ -21,7 +21,6 @@ import '../widgets/profile_email_status_monitor.dart';
 import '../widgets/profile_hero_card.dart';
 import '../widgets/profile_settings_tile.dart';
 
-// Màn hình Tài khoản giữ bố cục hồ sơ và thiết lập đã duyệt.
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key, this.pickAvatar});
   final Future<XFile?> Function()? pickAvatar;

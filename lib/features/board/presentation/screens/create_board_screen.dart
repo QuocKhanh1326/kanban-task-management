@@ -6,7 +6,6 @@ import '../bloc/board_bloc.dart';
 import '../bloc/board_event.dart';
 import '../../domain/entities/board.dart';
 
-// Màn hình tạo và chỉnh sửa bảng Kanban
 class CreateBoardScreen extends StatefulWidget {
   const CreateBoardScreen({super.key, this.board});
 
@@ -182,7 +181,6 @@ class _CreateBoardScreenState extends State<CreateBoardScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // Ô nhập tiêu đề bảng
               Text(
                 'TÊN BẢNG',
                 style: AppTypography.label.copyWith(
@@ -243,7 +241,6 @@ class _CreateBoardScreenState extends State<CreateBoardScreen> {
               ),
               const SizedBox(height: 20),
 
-              // Ô nhập mô tả bảng
               Text(
                 'MÔ TẢ (TÙY CHỌN)',
                 style: AppTypography.label.copyWith(
@@ -292,7 +289,6 @@ class _CreateBoardScreenState extends State<CreateBoardScreen> {
               ),
               const SizedBox(height: 20),
 
-              // 3. Theme Presets & Gradient Cover
               Text(
                 'MÀU NỀN & BÌA CHỦ ĐẠO',
                 style: AppTypography.label.copyWith(
@@ -370,7 +366,6 @@ class _CreateBoardScreenState extends State<CreateBoardScreen> {
               ),
               const SizedBox(height: 24),
 
-              // Quyền riêng tư và truy cập
               Text(
                 'QUYỀN TRUY CẬP',
                 style: AppTypography.label.copyWith(
@@ -526,7 +521,6 @@ class _CreateBoardScreenState extends State<CreateBoardScreen> {
               ),
               const SizedBox(height: 32),
 
-              // Nút lưu bảng ở cuối biểu mẫu
               SizedBox(
                 width: double.infinity,
                 child: ElevatedButton(

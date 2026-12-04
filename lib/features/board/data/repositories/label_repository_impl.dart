@@ -16,8 +16,6 @@ import '../datasources/card_local_data_source.dart';
 import '../datasources/label_remote_data_source.dart';
 import '../models/label_model.dart';
 
-// Giao diện kho lưu trữ quản lý Nhãn phân loại (LabelRepository)
-// Triển khai LabelRepository bọc ngoại lệ Failure an toàn
 class LabelRepositoryImpl implements LabelRepository {
   static final _pendingLoads = <(String?, String), Future<List<BoardLabel>>>{};
   final LabelRemoteDataSource remoteDataSource;
@@ -37,7 +35,6 @@ class LabelRepositoryImpl implements LabelRepository {
        mutationQueue = mutationQueue ?? MutationQueueLocalDataSource(),
        networkInfo = networkInfo ?? NetworkInfoService();
 
-  // 6 màu cơ bản mặc định chuẩn cho mỗi bảng công việc
   static const List<String> defaultBoardColors = defaultBoardLabelColors;
 
   @override
@@ -53,7 +50,6 @@ class LabelRepositoryImpl implements LabelRepository {
         final key = (AppDatabase.instance.accountId, boardId);
         final pending = _pendingLoads[key];
         if (pending != null) return pending;
-        // Nhiều màn hình tải cùng bảng chỉ được khởi tạo một bộ nhãn mặc định.
         final loading = _loadBoardLabels(boardId);
         _pendingLoads[key] = loading;
         try {
@@ -84,7 +80,6 @@ class LabelRepositoryImpl implements LabelRepository {
               boardId,
               MutationType.createBoard,
             )) {
-          // Bổ sung bảng tạo từ phiên bản cũ, chưa gửi; không ghi khi đọc bảng của người khác.
           await mutationQueue.transaction(() async {
             final current = await localDataSource.getLabels(boardId);
             final colors = current.map((l) => l.colorHex.toUpperCase()).toSet();
@@ -120,7 +115,6 @@ class LabelRepositoryImpl implements LabelRepository {
             return await storeSnapshot(existing);
           }
 
-          // Tự động khởi tạo các nhãn màu mặc định còn thiếu
           final createdList = <LabelModel>[];
           for (final hex in missingDefaultColors) {
             try {

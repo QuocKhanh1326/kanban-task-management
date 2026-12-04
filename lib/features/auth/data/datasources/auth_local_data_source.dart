@@ -4,7 +4,6 @@ import '../../../../core/database/app_database.dart';
 import '../../../../core/errors/failures.dart';
 import '../models/user_profile_model.dart';
 
-/// Chỉ đọc và lưu hồ sơ của tài khoản đang đăng nhập trong SQLite hiện hành.
 class AuthLocalDataSource {
   AuthLocalDataSource({required this.currentAccountId, this.database});
 

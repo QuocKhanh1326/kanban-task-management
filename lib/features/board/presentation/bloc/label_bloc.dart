@@ -11,7 +11,6 @@ import '../../domain/repositories/label_repository.dart';
 import 'label_event.dart';
 import 'label_state.dart';
 
-// BLoC quản lý trạng thái Nhãn phân loại cấp Bảng và Thao tác trên Thẻ
 class LabelBloc extends Bloc<LabelEvent, LabelState> {
   final LabelRepository repository;
   StreamSubscription<String?>? _syncSubscription;

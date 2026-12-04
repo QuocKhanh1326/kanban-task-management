@@ -17,7 +17,6 @@ import '../features/board/presentation/board_detail_builder.dart';
 import '../features/board/presentation/card_detail_builder.dart';
 import '../features/board/presentation/widgets/board_invitation_dialog.dart';
 
-// App nối thông báo với dữ liệu có quyền và đường mở bảng/thẻ dùng chung.
 class NotificationNavigator {
   final BoardRepository boards;
   final CardRepository Function() cardRepository;
@@ -77,7 +76,6 @@ class NotificationNavigator {
       }
     }
 
-    // Trường hợp 1: Thông báo gắn liền với Thẻ công việc (nhắc tên, bình luận, phân công...)
     if (item.cardId != null && item.cardId!.isNotEmpty) {
       final navigator = Navigator.of(context, rootNavigator: true);
       final loading = DialogRoute<void>(
@@ -190,7 +188,6 @@ class NotificationNavigator {
       return;
     }
 
-    // Trường hợp 2: Thông báo cấp Bảng (như được mời vào Bảng)
     if (item.boardId.isNotEmpty) {
       try {
         final account = currentAccountId();

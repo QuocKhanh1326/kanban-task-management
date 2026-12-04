@@ -27,7 +27,6 @@ Future<void> bootstrapApplication() async {
   WidgetsFlutterBinding.ensureInitialized();
   final themeFuture = ThemeCubit.restore();
 
-  // Khởi tạo kết nối Supabase Backend
   await SupabaseService.initialize();
   AppDatabase.instance.accountIdProvider = () =>
       SupabaseService.instance.currentUser?.id;

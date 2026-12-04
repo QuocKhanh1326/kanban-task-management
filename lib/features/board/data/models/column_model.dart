@@ -1,6 +1,5 @@
 import '../../domain/entities/board_column.dart';
 
-// Mô hình dữ liệu cột trạng thái ánh xạ bảng public.columns
 class ColumnModel {
   final String id;
   final String boardId;
@@ -22,7 +21,6 @@ class ColumnModel {
     this.cardsCount = 0,
   });
 
-  // Chuyển đổi từ bản ghi JSON của Supabase PostgREST
   factory ColumnModel.fromMap(Map<String, dynamic> map) {
     return ColumnModel(
       id: map['id'] as String,
@@ -40,7 +38,6 @@ class ColumnModel {
     );
   }
 
-  // Chuyển đổi sang Map JSON để gửi lên Supabase
   Map<String, dynamic> toMap() {
     return {
       'id': id,
@@ -51,7 +48,6 @@ class ColumnModel {
     };
   }
 
-  // Chuyển đổi sang Map để lưu trữ vào SQLite cục bộ (local_columns)
   Map<String, dynamic> toLocalMap() {
     return {
       'id': id,
@@ -64,7 +60,6 @@ class ColumnModel {
     };
   }
 
-  // Khởi tạo từ Map đọc từ SQLite cục bộ (local_columns)
   factory ColumnModel.fromLocalMap(Map<String, dynamic> map) {
     return ColumnModel(
       id: map['id'] as String,
@@ -82,7 +77,6 @@ class ColumnModel {
     );
   }
 
-  // Sao chép bản ghi với các thuộc tính cập nhật
   ColumnModel copyWith({
     String? id,
     String? boardId,

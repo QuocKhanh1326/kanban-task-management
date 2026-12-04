@@ -1,6 +1,5 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-// Liên kết token thiết bị theo chính sách user_device_tokens hiện có.
 class DeviceTokenRepository {
   final SupabaseClient client;
   DeviceTokenRepository(this.client);
@@ -24,7 +23,6 @@ class DeviceTokenRepository {
         .eq('token', token);
   }
 
-  // Giữ quyền của phiên cũ cho đúng yêu cầu xóa khi hàng đợi chạy sau đăng xuất.
   Future<void> Function()? prepareRemoval(String userId, String token) {
     if (currentAccountId != userId) return null;
     final accessToken = client.auth.currentSession?.accessToken;

@@ -16,7 +16,6 @@ import '../bloc/notification_event.dart';
 import '../bloc/notification_state.dart';
 import '../../domain/entities/app_notification.dart';
 
-// Màn hình Trung tâm Thông báo
 class NotificationScreen extends StatefulWidget {
   final NotificationOpener? opener;
 
@@ -181,7 +180,6 @@ class _NotificationScreenState extends State<NotificationScreen> {
     );
   }
 
-  // Header gồm tiêu đề và nút đánh dấu tất cả đã đọc
   Widget _buildHeader(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
@@ -259,7 +257,6 @@ class _NotificationScreenState extends State<NotificationScreen> {
     );
   }
 
-  // Segmented Control Tabs gồm 3 tab: Tất cả, Nhắc tên, Được giao việc
   Widget _buildSegmentedControl(BuildContext context) {
     final state = context.watch<NotificationBloc>().state;
     final currentFilter = state is NotificationLoaded
@@ -349,7 +346,6 @@ class _NotificationScreenState extends State<NotificationScreen> {
     );
   }
 
-  // Trạng thái trống khi không có thông báo nào được căn giữa hoàn hảo theo trục dọc
   Widget _buildEmptyState() {
     return LayoutBuilder(
       builder: (context, constraints) => SingleChildScrollView(
@@ -387,7 +383,6 @@ class _NotificationScreenState extends State<NotificationScreen> {
     );
   }
 
-  // Xử lý khi chạm vào thẻ thông báo hoặc nút Trả lời: đánh dấu đã đọc và điều hướng mở chi tiết
   Future<void> _handleNotificationTap(
     AppNotification item, {
     bool isReply = false,

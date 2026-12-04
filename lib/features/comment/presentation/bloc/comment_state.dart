@@ -3,22 +3,18 @@ import 'package:flutter/foundation.dart';
 import '../../domain/entities/activity_log.dart';
 import '../../domain/entities/comment.dart';
 
-// Các trạng thái phản hồi từ CommentBloc
 abstract class CommentState {
   const CommentState();
 }
 
-// Trạng thái khởi tạo
 class CommentInitial extends CommentState {
   const CommentInitial();
 }
 
-// Đang tải dữ liệu bình luận và nhật ký
 class CommentLoading extends CommentState {
   const CommentLoading();
 }
 
-// Đã tải dữ liệu thành công
 class CommentLoaded extends CommentState {
   final List<Comment> comments;
   final List<ActivityLog> activityLogs;
@@ -71,7 +67,6 @@ class CommentLoaded extends CommentState {
   );
 }
 
-// Xảy ra lỗi khi thao tác bình luận
 class CommentFailureState extends CommentState {
   final String message;
 

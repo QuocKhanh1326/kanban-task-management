@@ -10,7 +10,6 @@ import 'package:flutter/material.dart';
 
 import '../../../attachment/presentation/attachment_media_cache.dart';
 
-// Widget hiển thị ảnh bìa thông minh: tự động làm mới Signed URL khi hết hạn
 class CardCoverBannerWidget extends StatefulWidget {
   final String coverUrl;
   final File? localCoverFile;
@@ -59,7 +58,6 @@ class _CardCoverBannerWidgetState extends State<CardCoverBannerWidget> {
     }
   }
 
-  // Tự động kiểm tra và làm mới token của Signed URL nếu đã hết hạn
   void _checkAndRefreshExpiredUrl() {
     if (widget.localCoverFile != null) return;
     if (_isTokenExpired(_activeUrl)) {
@@ -67,7 +65,6 @@ class _CardCoverBannerWidgetState extends State<CardCoverBannerWidget> {
     }
   }
 
-  // Tiện ích kiểm tra xem token JWT của Signed URL đã hết hạn hay chưa
   static bool _isTokenExpired(String url) {
     try {
       final uri = Uri.tryParse(url);
@@ -90,7 +87,6 @@ class _CardCoverBannerWidgetState extends State<CardCoverBannerWidget> {
     return false;
   }
 
-  // Yêu cầu Supabase cấp Signed URL dài hạn mới cho tệp ảnh bìa
   Future<void> _refreshSignedUrl() async {
     if (_isRefreshing) return;
     _isRefreshing = true;
@@ -197,7 +193,6 @@ class _CardCoverBannerWidgetState extends State<CardCoverBannerWidget> {
                 );
               },
         errorBuilder: (context, error, stackTrace) {
-          // Khi phát sinh lỗi tải ảnh (như token hết hạn), kích hoạt làm mới tự động
           if (!_isRefreshing && !_hasFailed) {
             WidgetsBinding.instance.addPostFrameCallback((_) {
               _refreshSignedUrl();

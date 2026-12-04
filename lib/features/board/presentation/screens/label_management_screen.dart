@@ -12,7 +12,6 @@ import '../bloc/label_state.dart';
 import '../../domain/entities/kanban_card.dart';
 import '../../domain/entities/board_label.dart';
 
-// Màn hình quản lý và gán nhãn phân loại toàn màn hình
 class LabelManagementScreen extends StatefulWidget {
   final String boardId;
   final KanbanCard? card;
@@ -39,7 +38,6 @@ class _LabelManagementScreenState extends State<LabelManagementScreen> {
     super.initState();
     _labelBloc = context.read<LabelBloc>();
     _assignedLabels = List.from(widget.card?.labels ?? const <BoardLabel>[]);
-    // Tải danh sách nhãn cấp bảng (luôn tự động kiểm tra và khởi tạo 6 màu mặc định)
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       _labelBloc.add(LabelsRequested(boardId: widget.boardId));
@@ -70,10 +68,8 @@ class _LabelManagementScreenState extends State<LabelManagementScreen> {
       }
     });
 
-    // Cập nhật tức thì sang Chi tiết Thẻ
     widget.onCardLabelsChanged?.call(List.from(_assignedLabels));
 
-    // Đồng bộ lên Supabase ngầm qua LabelBloc
     if (isAssigned) {
       _labelBloc.add(LabelRemoveSubmitted(cardId: cardId, labelId: label.id));
     } else {
@@ -185,7 +181,6 @@ class _LabelManagementScreenState extends State<LabelManagementScreen> {
             ),
           ),
           actions: [
-            // Icon + ở góc phải Header mở popup tạo nhãn như code cũ
             IconButton(
               icon: Icon(
                 Icons.add,

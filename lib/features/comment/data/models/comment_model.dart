@@ -1,6 +1,5 @@
 import '../../domain/entities/comment.dart';
 
-// Mô hình dữ liệu Bình luận (CommentModel) ánh xạ bảng public.comments
 class CommentModel {
   final String id;
   final String cardId;
@@ -24,7 +23,6 @@ class CommentModel {
     this.userEmail,
   });
 
-  // Chuyển đổi từ dữ liệu Map của Supabase PostgREST
   factory CommentModel.fromMap(Map<String, dynamic> map) {
     final profile =
         map['profiles'] as Map<String, dynamic>? ??
@@ -73,7 +71,6 @@ class CommentModel {
     );
   }
 
-  // Chuyển đổi sang Map để thực hiện thêm mới vào Supabase
   Map<String, dynamic> toMap() {
     return {
       'id': id,
@@ -85,7 +82,6 @@ class CommentModel {
     };
   }
 
-  // Chuyển đổi sang Map để lưu trữ vào SQLite cục bộ (local_comments)
   Map<String, dynamic> toLocalMap() {
     return {
       'id': id,
@@ -97,7 +93,6 @@ class CommentModel {
     };
   }
 
-  // Khởi tạo từ Map đọc từ SQLite cục bộ (local_comments)
   factory CommentModel.fromLocalMap(Map<String, dynamic> map) {
     final profile = map['profiles'] as Map<String, dynamic>?;
     return CommentModel(
@@ -118,7 +113,6 @@ class CommentModel {
     );
   }
 
-  // Tạo bản sao với các thuộc tính được cập nhật
   CommentModel copyWith({
     String? id,
     String? cardId,

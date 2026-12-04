@@ -1,4 +1,3 @@
-/// Thông tin tệp đính kèm dùng trong nghiệp vụ và giao diện.
 class Attachment {
   final String id;
   final String cardId;
@@ -20,7 +19,6 @@ class Attachment {
     required this.createdAt,
   });
 
-  // Bản sao cập nhật linh hoạt
   Attachment copyWith({
     String? id,
     String? cardId,
@@ -43,7 +41,6 @@ class Attachment {
     );
   }
 
-  // Tiện ích tính toán dung lượng hiển thị
   String get formattedSize {
     if (fileSize < 1024) return '$fileSize B';
     if (fileSize < 1024 * 1024) {
@@ -52,7 +49,6 @@ class Attachment {
     return '${(fileSize / (1024 * 1024)).toStringAsFixed(1)} MB';
   }
 
-  // Kiểm tra loại tệp có phải là hình ảnh
   bool get isImage {
     final lowerType = fileType.toLowerCase();
     final lowerName = fileName.toLowerCase();
@@ -64,14 +60,12 @@ class Attachment {
         lowerName.endsWith('.gif');
   }
 
-  // Kiểm tra loại tệp có phải là PDF
   bool get isPdf {
     final lowerType = fileType.toLowerCase();
     final lowerName = fileName.toLowerCase();
     return lowerType == 'application/pdf' || lowerName.endsWith('.pdf');
   }
 
-  // Kiểm tra loại tệp có phải là tài liệu văn phòng
   bool get isDocument {
     if (isPdf) return true;
     final lowerName = fileName.toLowerCase();

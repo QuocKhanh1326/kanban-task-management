@@ -9,7 +9,6 @@ import 'package:flutter/foundation.dart';
 import 'label_model.dart';
 import 'subtask_model.dart';
 
-// Mô hình dữ liệu Thẻ công việc (Card) tương thích bảng public.cards
 class CardModel {
   final String id;
   final String columnId;
@@ -59,7 +58,6 @@ class CardModel {
     this.priority = 'MEDIUM',
   });
 
-  // Chuyển đổi từ Map JSON của Supabase PostgREST (hỗ trợ nested relations)
   factory CardModel.fromMap(Map<String, dynamic> map) {
     final subtasksList = map['subtasks'] as List<dynamic>?;
     final commentsList = map['comments'] as List<dynamic>?;
@@ -170,7 +168,6 @@ class CardModel {
     );
   }
 
-  // Chuyển đổi sang Map JSON để INSERT hoặc UPDATE vào Supabase
   Map<String, dynamic> toMap() {
     return {
       'id': id,
@@ -188,8 +185,6 @@ class CardModel {
     };
   }
 
-  // Chuyển đổi sang Map để lưu trữ vào SQLite cục bộ (local_cards)
-  // Các quan hệ con được lưu ở các bảng riêng.
   Map<String, dynamic> toLocalMap() {
     return {
       'id': id,
@@ -217,7 +212,6 @@ class CardModel {
     };
   }
 
-  // Khởi tạo từ Map đọc từ SQLite cục bộ (local_cards)
   factory CardModel.fromLocalMap(Map<String, dynamic> map) {
     return CardModel(
       id: map['id'] as String,
@@ -264,7 +258,6 @@ class CardModel {
         toEntity().applyEdits(edited.toEntity(), base: base.toEntity()),
       );
 
-  // Bản sao cập nhật linh hoạt (Cần thiết cho Optimistic UI update khi kéo thả thẻ)
   CardModel copyWith({
     String? id,
     String? columnId,

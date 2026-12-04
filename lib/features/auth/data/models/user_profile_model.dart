@@ -1,6 +1,5 @@
 import '../../domain/entities/user_profile.dart';
 
-// Mô hình hồ sơ người dùng ánh xạ bảng public.profiles
 class UserProfileModel {
   final String id;
   final String email;
@@ -30,7 +29,6 @@ class UserProfileModel {
     updatedAt: updatedAt,
   );
 
-  // Chuyển đổi từ Map JSON của Supabase PostgREST
   factory UserProfileModel.fromMap(Map<String, dynamic> map) {
     final rawAvatar = map['avatar_url'] as String?;
     return UserProfileModel(
@@ -50,7 +48,6 @@ class UserProfileModel {
     );
   }
 
-  // Chuyển đổi sang Map JSON để cập nhật CSDL
   Map<String, dynamic> toMap() {
     return {
       'id': id,
@@ -61,7 +58,6 @@ class UserProfileModel {
     };
   }
 
-  // Chuyển đổi sang Map để lưu trữ vào SQLite cục bộ (local_profiles)
   Map<String, dynamic> toLocalMap() {
     return {
       'id': id,
@@ -74,7 +70,6 @@ class UserProfileModel {
     };
   }
 
-  // Khởi tạo từ Map đọc từ SQLite cục bộ (local_profiles)
   factory UserProfileModel.fromLocalMap(Map<String, dynamic> map) {
     final rawAvatar = map['avatar_url'] as String?;
     return UserProfileModel(
@@ -94,7 +89,6 @@ class UserProfileModel {
     );
   }
 
-  // Tạo bản sao với các thuộc tính được thay thế
   UserProfileModel copyWith({
     String? id,
     String? email,

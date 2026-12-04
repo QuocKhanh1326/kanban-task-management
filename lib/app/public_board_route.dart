@@ -26,7 +26,6 @@ import '../features/comment/presentation/bloc/comment_event.dart';
 import '../features/attachment/presentation/bloc/attachment_bloc.dart';
 import '../features/attachment/presentation/bloc/attachment_event.dart';
 
-/// Cổng xem kiểm tra lại quyền độc lập với RLS Realtime khi bảng thành riêng tư.
 class PublicBoardRoute extends StatefulWidget {
   const PublicBoardRoute({
     super.key,
@@ -112,7 +111,6 @@ class _PublicBoardRouteState extends State<PublicBoardRoute>
 
   void _lock(String message) {
     if (!mounted || _error != null) return;
-    // Đóng cả hộp xem tệp được mở ở Navigator gốc trước khi gỡ cây chi tiết.
     final route = ModalRoute.of(context);
     if (route != null && !route.isCurrent) {
       Navigator.of(context).popUntil((candidate) => candidate == route);

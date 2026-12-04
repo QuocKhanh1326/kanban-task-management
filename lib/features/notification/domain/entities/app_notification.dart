@@ -1,4 +1,3 @@
-// Thực thể thông báo độc lập với SDK và cách lưu trữ.
 class AppNotification {
   final String id;
   final String userId;
@@ -30,7 +29,6 @@ class AppNotification {
     required this.createdAt,
   });
 
-  // Tạo bản sao đối tượng với các thuộc tính được cập nhật
   AppNotification copyWith({
     String? id,
     String? userId,
@@ -63,10 +61,8 @@ class AppNotification {
     );
   }
 
-  // Định dạng thời gian tương đối chuẩn tiếng Việt có dấu
   String get formattedRelativeTime => formatRelativeTime(createdAt);
 
-  // Hàm chuyển đổi thời gian tương đối hỗ trợ kiểm thử linh hoạt
   static String formatRelativeTime(DateTime dateTime, [DateTime? relativeTo]) {
     final now = relativeTo ?? DateTime.now();
     final diff = now.difference(dateTime);
@@ -90,7 +86,6 @@ class AppNotification {
     }
   }
 
-  // Phân loại nhóm thông báo phục vụ lọc trên giao diện
   bool get isMention {
     final normalized = type.toUpperCase();
     return normalized.contains('MENTION');
