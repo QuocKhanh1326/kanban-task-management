@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../../../core/widgets/app_snack_bar.dart';
 import '../../../../core/widgets/delete_confirmation_dialog.dart';
 
 import '../../../../core/theme/app_theme.dart';
@@ -9,6 +10,8 @@ import '../../../../core/theme/app_theme.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/theme/app_typography.dart';
+import '../bloc/card_bloc.dart';
+import '../bloc/card_state.dart';
 import '../bloc/column_bloc.dart';
 import '../bloc/column_event.dart';
 import '../bloc/column_state.dart';
@@ -18,8 +21,10 @@ import '../../domain/entities/board.dart';
 import '../../domain/entities/card_dependency.dart';
 import '../../domain/entities/card_filter_criteria.dart';
 import '../../domain/entities/board_column.dart';
+import '../../domain/entities/kanban_card.dart';
 import '../../domain/repositories/board_member_repository.dart';
 import '../../domain/repositories/card_dependency_repository.dart';
+import '../services/timeline_pdf_exporter.dart';
 import 'label_management_screen.dart';
 import '../widgets/filter_search_modal.dart';
 import '../widgets/board_detail_header.dart';
@@ -76,6 +81,7 @@ class _BoardDetailViewState extends State<_BoardDetailView> {
   CardFilterCriteria _filterCriteria = const CardFilterCriteria();
   BoardViewMode _viewMode = BoardViewMode.kanban;
   List<CardDependency> _timelineDependencies = const [];
+  bool _exportingPdf = false;
   int get _activeFilterCount => _filterCriteria.activeFilterCount;
   bool get _canWrite {
     if (widget.publicView) return false;
@@ -286,8 +292,48 @@ class _BoardDetailViewState extends State<_BoardDetailView> {
     );
   }
 
-  void _handleExportTimelinePdf() {
-    if (_timelineDependencies.isEmpty) {}
+  Future<void> _handleExportTimelinePdf() async {
+    if (_exportingPdf) return;
+    final colState = context.read<ColumnBloc>().state;
+    final cardState = context.read<CardBloc>().state;
+    final columns = colState is ColumnLoaded
+        ? colState.activeColumns
+        : const <BoardColumn>[];
+    final cards = cardState is CardLoaded
+        ? cardState.cards.where(_filterCriteria.matches).toList()
+        : const <KanbanCard>[];
+
+    String? exportedBy;
+    final currentUserId = widget.currentUserId;
+    if (currentUserId != null) {
+      for (final member in _members) {
+        if (member.userId == currentUserId && member.name.trim().isNotEmpty) {
+          exportedBy = member.name.trim();
+          break;
+        }
+      }
+    }
+
+    setState(() => _exportingPdf = true);
+    try {
+      await TimelinePdfExporter.exportAndShare(
+        board: widget.board,
+        columns: columns,
+        cards: cards,
+        dependencies: _timelineDependencies,
+        members: _members,
+        exportedBy: exportedBy,
+      );
+    } catch (_) {
+      if (mounted) {
+        showAppSnackBar(
+          context,
+          'Không thể xuất báo cáo tiến độ PDF. Vui lòng thử lại.',
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _exportingPdf = false);
+    }
   }
 
   @override
@@ -348,6 +394,7 @@ class _BoardDetailViewState extends State<_BoardDetailView> {
                     children: [
                       BoardViewModeBar(
                         mode: _viewMode,
+                        exportingPdf: _exportingPdf,
                         onModeChanged: (next) {
                           setState(() => _viewMode = next);
                         },
