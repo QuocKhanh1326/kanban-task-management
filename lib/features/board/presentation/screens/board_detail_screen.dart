@@ -15,13 +15,17 @@ import '../bloc/column_state.dart';
 import '../bloc/label_bloc.dart';
 import '../../domain/entities/board_member.dart';
 import '../../domain/entities/board.dart';
+import '../../domain/entities/card_dependency.dart';
 import '../../domain/entities/card_filter_criteria.dart';
 import '../../domain/entities/board_column.dart';
 import '../../domain/repositories/board_member_repository.dart';
+import '../../domain/repositories/card_dependency_repository.dart';
 import 'label_management_screen.dart';
 import '../widgets/filter_search_modal.dart';
 import '../widgets/board_detail_header.dart';
+import '../widgets/board_view_mode_bar.dart';
 import '../widgets/kanban_board_canvas.dart';
+import '../widgets/kanban_timeline_canvas.dart';
 import '../widgets/board_members_sheet.dart';
 
 class BoardDetailScreen extends StatelessWidget {
@@ -70,6 +74,8 @@ class _BoardDetailView extends StatefulWidget {
 class _BoardDetailViewState extends State<_BoardDetailView> {
   List<BoardMember> _members = [];
   CardFilterCriteria _filterCriteria = const CardFilterCriteria();
+  BoardViewMode _viewMode = BoardViewMode.kanban;
+  List<CardDependency> _timelineDependencies = const [];
   int get _activeFilterCount => _filterCriteria.activeFilterCount;
   bool get _canWrite {
     if (widget.publicView) return false;
@@ -280,6 +286,10 @@ class _BoardDetailViewState extends State<_BoardDetailView> {
     );
   }
 
+  void _handleExportTimelinePdf() {
+    if (_timelineDependencies.isEmpty) {}
+  }
+
   @override
   Widget build(BuildContext context) {
     final boardThemeColor = _parseHex(widget.board.backgroundColor);
@@ -334,16 +344,47 @@ class _BoardDetailViewState extends State<_BoardDetailView> {
                       ),
                     ),
                   )
-                : KanbanBoardCanvas(
-                    board: widget.board,
-                    members: _members,
-                    readOnly: !_canWrite,
-                    filterCriteria: _filterCriteria,
-                    onCreateColumn: () => _showAddColumnDialog(context),
-                    onDeleteColumn: (column) =>
-                        _showDeleteColumnConfirmDialog(context, column),
-                    onArchiveColumn: (column) =>
-                        _setColumnArchived(column, true),
+                : Column(
+                    children: [
+                      BoardViewModeBar(
+                        mode: _viewMode,
+                        onModeChanged: (next) {
+                          setState(() => _viewMode = next);
+                        },
+                        onExportPdf: _viewMode == BoardViewMode.timeline
+                            ? _handleExportTimelinePdf
+                            : null,
+                      ),
+                      Expanded(
+                        child: _viewMode == BoardViewMode.kanban
+                            ? KanbanBoardCanvas(
+                                board: widget.board,
+                                members: _members,
+                                readOnly: !_canWrite,
+                                filterCriteria: _filterCriteria,
+                                onCreateColumn: () =>
+                                    _showAddColumnDialog(context),
+                                onDeleteColumn: (column) =>
+                                    _showDeleteColumnConfirmDialog(
+                                      context,
+                                      column,
+                                    ),
+                                onArchiveColumn: (column) =>
+                                    _setColumnArchived(column, true),
+                              )
+                            : KanbanTimelineCanvas(
+                                board: widget.board,
+                                members: _members,
+                                filterCriteria: _filterCriteria,
+                                readOnly: !_canWrite,
+                                dependencyRepository: context
+                                    .read<CardDependencyRepository?>(),
+                                onDependenciesLoaded: (deps) {
+                                  _timelineDependencies = deps;
+                                },
+                              ),
+                      ),
+                    ],
                   ),
           ),
         );

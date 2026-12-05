@@ -1,4 +1,5 @@
 import '../widgets/card_delete_dialog.dart';
+import '../widgets/card_dependencies_section.dart';
 import '../widgets/card_detail_header.dart';
 import '../widgets/card_cover_section.dart';
 import '../widgets/card_editor.dart';
@@ -18,6 +19,7 @@ import '../bloc/card_state.dart';
 import '../../domain/entities/board_member.dart';
 import '../../domain/entities/kanban_card.dart';
 import '../../domain/entities/board_column.dart';
+import '../../domain/repositories/card_dependency_repository.dart';
 import '../../../attachment/presentation/bloc/attachment_bloc.dart';
 import '../../../attachment/presentation/bloc/attachment_event.dart';
 import '../../../attachment/presentation/widgets/attachment_section_widget.dart';
@@ -221,6 +223,11 @@ class _CardDetailScreenState extends State<CardDetailScreen> {
   @override
   Widget build(BuildContext context) {
     final currentColumnTitle = _getColumnTitle(_currentCard.columnId);
+    final dependencyRepository = context.read<CardDependencyRepository?>();
+    final boardCardState = context.watch<CardBloc?>()?.state;
+    final boardCards = boardCardState is CardLoaded
+        ? boardCardState.cards
+        : const <KanbanCard>[];
     final header = CardDetailHeader(
       boardTitle: widget.boardTitle,
       columnTitle: currentColumnTitle,
@@ -331,6 +338,16 @@ class _CardDetailScreenState extends State<CardDetailScreen> {
                       },
                       onActivityChanged: _scheduleActivityLogSync,
                     ),
+                    if (dependencyRepository != null)
+                      SliverToBoxAdapter(
+                        child: CardDependenciesSection(
+                          boardId: _currentCard.boardId,
+                          card: _currentCard,
+                          boardCards: boardCards,
+                          canWrite: _canWrite,
+                          repository: dependencyRepository,
+                        ),
+                      ),
                   ],
                 ),
                 attachmentSliver: AttachmentSectionWidget(
