@@ -67,12 +67,16 @@ class OfflineMutationRemoteDataSource {
       MutationType.createComment || MutationType.deleteComment => 'comments',
       MutationType.addLabel || MutationType.removeLabel => 'card_labels',
       MutationType.assignUser || MutationType.unassignUser => 'card_assignees',
+      MutationType.addCardDependency ||
+      MutationType.removeCardDependency => 'card_dependencies',
     };
     final relation =
         type == MutationType.addLabel ||
         type == MutationType.removeLabel ||
         type == MutationType.assignUser ||
-        type == MutationType.unassignUser;
+        type == MutationType.unassignUser ||
+        type == MutationType.addCardDependency ||
+        type == MutationType.removeCardDependency;
     final fields = switch (table) {
       'boards' => [
         'title',
@@ -127,19 +131,27 @@ class OfflineMutationRemoteDataSource {
       return id;
     }
 
-    PostgrestFilterBuilder<T> identity<T>(PostgrestFilterBuilder<T> query) =>
-        relation
-        ? query
-              .eq('card_id', requiredId('card_id'))
-              .eq(
-                table == 'card_labels' ? 'label_id' : 'user_id',
-                requiredId(table == 'card_labels' ? 'label_id' : 'user_id'),
-              )
-        : query.eq('id', mutation.entityId);
+    PostgrestFilterBuilder<T> identity<T>(PostgrestFilterBuilder<T> query) {
+      if (table == 'card_dependencies') {
+        return query
+            .eq('predecessor_card_id', requiredId('predecessor_card_id'))
+            .eq('successor_card_id', requiredId('successor_card_id'));
+      }
+      if (relation) {
+        return query
+            .eq('card_id', requiredId('card_id'))
+            .eq(
+              table == 'card_labels' ? 'label_id' : 'user_id',
+              requiredId(table == 'card_labels' ? 'label_id' : 'user_id'),
+            );
+      }
+      return query.eq('id', mutation.entityId);
+    }
 
     if (type.isDelete ||
         type == MutationType.removeLabel ||
-        type == MutationType.unassignUser) {
+        type == MutationType.unassignUser ||
+        type == MutationType.removeCardDependency) {
       final removed = await execute(
         identity(client.from(table).delete()).select('id'),
       );
@@ -147,7 +159,10 @@ class OfflineMutationRemoteDataSource {
       final remaining = await execute(
         identity(client.from(table).select('id')),
       );
-      final parentTable = table == 'cards' || table == 'columns'
+      final parentTable =
+          table == 'cards' ||
+              table == 'columns' ||
+              table == 'card_dependencies'
           ? 'boards'
           : 'cards';
       final parentId =
@@ -168,6 +183,33 @@ class OfflineMutationRemoteDataSource {
     }
 
     if (relation) {
+      if (table == 'card_dependencies') {
+        final values = {
+          'id': requiredId('id'),
+          'board_id': requiredId('board_id'),
+          'predecessor_card_id': requiredId('predecessor_card_id'),
+          'successor_card_id': requiredId('successor_card_id'),
+          'created_by': account,
+        };
+        final existing = await execute(identity(client.from(table).select('id')));
+        if (existing.isNotEmpty) return;
+        final inserted = await execute(
+          client
+              .from(table)
+              .upsert(
+                values,
+                onConflict: 'predecessor_card_id,successor_card_id',
+                ignoreDuplicates: true,
+              )
+              .select('id'),
+        );
+        if (inserted.isEmpty &&
+            (await execute(identity(client.from(table).select('id'))))
+                .isEmpty) {
+          throw const FormatException('Chưa xác nhận được phụ thuộc vừa gán.');
+        }
+        return;
+      }
       final key = table == 'card_labels' ? 'label_id' : 'user_id';
       final values = {'card_id': requiredId('card_id'), key: requiredId(key)};
       final existing = await execute(identity(client.from(table).select('id')));

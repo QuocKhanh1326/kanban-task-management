@@ -9,10 +9,13 @@ import '../sync/mutation_types.dart';
 import '../../../comment/data/datasources/comment_local_data_source.dart';
 import '../../../comment/data/models/comment_model.dart';
 import '../datasources/board_local_data_source.dart';
+import '../datasources/card_dependency_local_data_source.dart';
+import '../datasources/card_dependency_remote_data_source.dart';
 import '../datasources/card_local_data_source.dart';
 import '../datasources/card_remote_data_source.dart';
 import '../models/board_model.dart';
 import '../models/board_member_model.dart';
+import '../models/card_dependency_model.dart';
 import '../models/card_model.dart';
 import '../models/column_model.dart';
 import '../models/label_model.dart';
@@ -28,6 +31,7 @@ class OfflineCacheReconciler {
     final queue = MutationQueueLocalDataSource(database: database);
     final boards = BoardLocalDataSource(database: database);
     final cards = CardLocalDataSource(database: database);
+    final dependencies = CardDependencyLocalDataSource(database: database);
     final comments = CommentLocalDataSource(database: database);
     final boardRead = beginRemoteRead('boards', supersede: false);
     final visible = (await fetchSnapshotRows(
@@ -81,6 +85,12 @@ class OfflineCacheReconciler {
             )
             .eq('board_id', board.id),
       )).map(BoardMemberModel.fromMap).toList();
+      final remoteDependencies = (await fetchSnapshotRows(
+        () => client
+            .from('card_dependencies')
+            .select(CardDependencyRemoteDataSourceImpl.selection)
+            .eq('board_id', board.id),
+      )).map(CardDependencyModel.fromMap).toList();
       if (!cardRead() || !columnRead()) {
         complete = false;
         continue;
@@ -163,6 +173,26 @@ class OfflineCacheReconciler {
           if (children.isEmpty) await cards.deleteColumn(column.id);
         }
         await boards.reconcileLabels(board.id, labels);
+        final cachedDeps = await dependencies.getByBoard(board.id);
+        final mergedDeps = <String, CardDependencyModel>{};
+        for (final dep in remoteDependencies) {
+          final edgeKey =
+              'dep:${dep.predecessorCardId}:${dep.successorCardId}';
+          if (!protected.contains(edgeKey) && !protected.contains(dep.id)) {
+            mergedDeps[edgeKey] = dep;
+          }
+        }
+        for (final dep in cachedDeps) {
+          final edgeKey =
+              'dep:${dep.predecessorCardId}:${dep.successorCardId}';
+          if (protected.contains(edgeKey) || protected.contains(dep.id)) {
+            mergedDeps[edgeKey] = dep;
+          }
+        }
+        await dependencies.replaceBoardDependencies(
+          board.id,
+          mergedDeps.values.toList(),
+        );
         await db.delete(
           AppDatabase.tableBoardMembers,
           where: 'board_id = ?',

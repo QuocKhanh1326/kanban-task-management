@@ -5,9 +5,9 @@ import 'package:taks_management_kanban/features/board/data/sync/mutation_types.d
 void main() {
   group('Kiểm thử Enum MutationType và các hàm chuyển đổi', () {
     test(
-      'Xác nhận đủ 22 giá trị của MutationType gồm quản lý danh sách công việc',
+      'Xác nhận đủ 24 giá trị của MutationType gồm quản lý danh sách công việc và phụ thuộc thẻ',
       () {
-        expect(MutationType.values.length, equals(22));
+        expect(MutationType.values.length, equals(24));
         expect(MutationType.createBoard.name, equals('createBoard'));
         expect(MutationType.createBoard.isCreate, isTrue);
 
@@ -50,6 +50,16 @@ void main() {
         expect(MutationType.removeLabel.name, equals('removeLabel'));
         expect(MutationType.assignUser.name, equals('assignUser'));
         expect(MutationType.unassignUser.name, equals('unassignUser'));
+
+        // Thao tác Phụ thuộc thẻ
+        expect(
+          MutationType.addCardDependency.name,
+          equals('addCardDependency'),
+        );
+        expect(
+          MutationType.removeCardDependency.name,
+          equals('removeCardDependency'),
+        );
       },
     );
 
@@ -152,6 +162,14 @@ void main() {
       expect(
         MutationType.fromString('unassign_user'),
         equals(MutationType.unassignUser),
+      );
+      expect(
+        MutationType.fromString('add_card_dependency'),
+        equals(MutationType.addCardDependency),
+      );
+      expect(
+        MutationType.fromString('remove_card_dependency'),
+        equals(MutationType.removeCardDependency),
       );
     });
 

@@ -13,6 +13,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/services/uuid_service.dart';
+import '../../../../core/widgets/app_snack_bar.dart';
 import '../../../../core/widgets/short_slide_route.dart';
 import '../../../../core/widgets/delete_confirmation_dialog.dart';
 import '../bloc/label_bloc.dart';
@@ -211,21 +212,29 @@ class CardEditorState extends State<CardEditor> {
     _scheduleActivityLogSync();
   }
 
+  DateTime _dateDay(DateTime value) =>
+      DateTime(value.year, value.month, value.day);
+
   Future<void> _pickStartDate() async {
     final now = DateTime.now();
-    final initialDate = _currentCard.startDate ?? now;
+    final initialDate = _currentCard.startDate ?? _currentCard.dueDate ?? now;
     final selectedDate = await showDatePicker(
       context: context,
       initialDate: initialDate,
       firstDate: DateTime(now.year - 5),
       lastDate: DateTime(now.year + 10),
     );
-
-    if (selectedDate != null) {
-      final updated = _currentCard.copyWith(startDate: selectedDate);
-      _applyCard(updated);
-      _scheduleActivityLogSync();
+    if (selectedDate == null) return;
+    if (_currentCard.dueDate != null &&
+        _dateDay(selectedDate).isAfter(_dateDay(_currentCard.dueDate!))) {
+      if (mounted) {
+        showAppSnackBar(context, 'Ngày bắt đầu không được sau hạn chót.');
+      }
+      return;
     }
+    final updated = _currentCard.copyWith(startDate: selectedDate);
+    _applyCard(updated);
+    _scheduleActivityLogSync();
   }
 
   void _clearStartDate() {
@@ -236,19 +245,24 @@ class CardEditorState extends State<CardEditor> {
 
   Future<void> _pickDueDate() async {
     final now = DateTime.now();
-    final initialDate = _currentCard.dueDate ?? now;
+    final initialDate = _currentCard.dueDate ?? _currentCard.startDate ?? now;
     final selectedDate = await showDatePicker(
       context: context,
       initialDate: initialDate,
       firstDate: DateTime(now.year - 5),
       lastDate: DateTime(now.year + 10),
     );
-
-    if (selectedDate != null) {
-      final updated = _currentCard.copyWith(dueDate: selectedDate);
-      _applyCard(updated);
-      _scheduleActivityLogSync();
+    if (selectedDate == null) return;
+    if (_currentCard.startDate != null &&
+        _dateDay(selectedDate).isBefore(_dateDay(_currentCard.startDate!))) {
+      if (mounted) {
+        showAppSnackBar(context, 'Hạn chót không được trước ngày bắt đầu.');
+      }
+      return;
     }
+    final updated = _currentCard.copyWith(dueDate: selectedDate);
+    _applyCard(updated);
+    _scheduleActivityLogSync();
   }
 
   void _clearDueDate() {

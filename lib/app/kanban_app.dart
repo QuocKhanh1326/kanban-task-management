@@ -7,10 +7,13 @@ import '../features/board/data/repositories/board_invite_link_repository_impl.da
 import 'notification_push_scope.dart';
 import '../features/notification/presentation/notification_opener.dart';
 import '../features/notification/data/services/push_notification_service.dart';
+import '../features/board/data/datasources/card_dependency_remote_data_source.dart';
 import '../features/board/data/datasources/card_remote_data_source.dart';
 import '../features/board/data/datasources/label_remote_data_source.dart';
+import '../features/board/data/repositories/card_dependency_repository_impl.dart';
 import '../features/board/data/repositories/card_repository_impl.dart';
 import '../features/board/data/repositories/label_repository_impl.dart';
+import '../features/board/domain/repositories/card_dependency_repository.dart';
 
 import 'package:taks_management_kanban/features/notification/data/repositories/notification_repository_impl.dart';
 
@@ -98,6 +101,13 @@ class KanbanApp extends StatelessWidget {
                 client: SupabaseService.instance.client,
                 network: NetworkInfoService(),
                 currentAccountId: () => authRepository.currentAccountId,
+              ),
+            ),
+            RepositoryProvider<CardDependencyRepository>(
+              create: (_) => CardDependencyRepositoryImpl(
+                remoteDataSource: CardDependencyRemoteDataSourceImpl(
+                  client: SupabaseService.instance.client,
+                ),
               ),
             ),
             RepositoryProvider<MyTasksBuilder>(

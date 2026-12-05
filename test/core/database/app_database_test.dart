@@ -532,9 +532,9 @@ void main() {
   });
 
   // NHÓM 2: TC_DB_002 - Kiểm chứng siêu dữ liệu DDL và chỉ mục
-  group('TC_DB_002: Kiểm chứng siêu dữ liệu 13 bảng DDL và 6 Indexes', () {
+  group('TC_DB_002: Kiểm chứng siêu dữ liệu 14 bảng DDL và 7 Indexes', () {
     test(
-      'Xác nhận toàn bộ 13 bảng CSDL tồn tại đầy đủ trong sqlite_master',
+      'Xác nhận toàn bộ 14 bảng CSDL tồn tại đầy đủ trong sqlite_master',
       () async {
         final tables = await db.rawQuery(
           "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' AND name NOT LIKE 'android_%';",
@@ -550,6 +550,7 @@ void main() {
           'local_card_assignees',
           'local_labels',
           'local_card_labels',
+          'local_card_dependencies',
           'local_subtasks',
           'local_comments',
           'local_attachments',
@@ -558,11 +559,11 @@ void main() {
         };
 
         expect(tableNames, containsAll(expectedTables));
-        expect(tableNames.length, equals(13));
+        expect(tableNames.length, equals(14));
       },
     );
 
-    test('Xác nhận toàn bộ 6 Indexes tối ưu hóa được tạo thành công', () async {
+    test('Xác nhận toàn bộ 7 Indexes tối ưu hóa được tạo thành công', () async {
       final indexes = await db.rawQuery(
         "SELECT name FROM sqlite_master WHERE type = 'index' AND name NOT LIKE 'sqlite_%' AND name NOT LIKE 'sqlite_autoindex_%';",
       );
@@ -575,10 +576,11 @@ void main() {
         'idx_local_comments_card',
         'idx_local_pending_mutations_entity',
         'idx_local_pending_mutations_status',
+        'idx_local_card_dependencies_board',
       };
 
       expect(indexNames, containsAll(expectedIndexes));
-      expect(indexNames.length, equals(6));
+      expect(indexNames.length, equals(7));
     });
   });
 

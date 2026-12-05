@@ -37,6 +37,47 @@ abstract final class MutationCompactor {
           }
         }
       }
+      if (type == MutationType.addCardDependency ||
+          type == MutationType.removeCardDependency) {
+        final existingDepRows = await txn.query(
+          AppDatabase.tablePendingMutations,
+          where: "entity_id = ? AND status IN ('pending', 'failed')",
+          whereArgs: [entityId],
+        );
+        final pendingAdd = existingDepRows
+            .map((r) => PendingMutationModel.fromLocalMap(r))
+            .cast<PendingMutationModel?>()
+            .firstWhere(
+              (m) =>
+                  MutationType.tryFromString(m!.mutationType) ==
+                  MutationType.addCardDependency,
+              orElse: () => null,
+            );
+        await txn.delete(
+          AppDatabase.tablePendingMutations,
+          where: "entity_id = ? AND status IN ('pending', 'failed')",
+          whereArgs: [entityId],
+        );
+        if (type == MutationType.removeCardDependency &&
+            pendingAdd != null &&
+            pendingAdd.retryCount == 0) {
+          return;
+        }
+        final nextDepMutation = PendingMutationModel(
+          id: UuidService.generate(),
+          entityId: entityId,
+          mutationType: type.toDbString(),
+          payload: jsonEncode(payload),
+          status: MutationStatus.pending.toDbString(),
+          createdAt: effectiveTime,
+          retryCount: 0,
+        );
+        await txn.insert(
+          AppDatabase.tablePendingMutations,
+          nextDepMutation.toLocalMap(),
+        );
+        return;
+      }
       if ([
         MutationType.addLabel,
         MutationType.removeLabel,

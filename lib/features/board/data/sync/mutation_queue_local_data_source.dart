@@ -116,6 +116,10 @@ class MutationQueueLocalDataSourceImpl implements MutationQueueLocalDataSource {
         if (payload['board_id'] is String) payload['board_id'] as String,
         if (payload['column_id'] is String) payload['column_id'] as String,
         if (payload['card_id'] is String) payload['card_id'] as String,
+        if (payload['predecessor_card_id'] is String)
+          payload['predecessor_card_id'] as String,
+        if (payload['successor_card_id'] is String)
+          payload['successor_card_id'] as String,
         if (payload['label_id'] is String) payload['label_id'] as String,
         if (payload['checklist_id'] is String)
           payload['checklist_id'] as String,
@@ -227,7 +231,8 @@ class MutationQueueLocalDataSourceImpl implements MutationQueueLocalDataSource {
           row['status'] == 'failed' &&
           (type?.isDelete == true ||
               type == MutationType.removeLabel ||
-              type == MutationType.unassignUser)) {
+              type == MutationType.unassignUser ||
+              type == MutationType.removeCardDependency)) {
         continue;
       }
       ids.add(row['entity_id'] as String);

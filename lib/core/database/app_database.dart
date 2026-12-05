@@ -9,7 +9,7 @@ import '../errors/failures.dart';
 
 class AppDatabase {
   static const String databaseName = 'kanban_offline.db';
-  static const int databaseVersion = 8;
+  static const int databaseVersion = 9;
 
   static final Object _transactionKey = Object();
   static final Object _accountKey = Object();
@@ -90,6 +90,7 @@ class AppDatabase {
   static const String tableCardAssignees = 'local_card_assignees';
   static const String tableLabels = 'local_labels';
   static const String tableCardLabels = 'local_card_labels';
+  static const String tableCardDependencies = 'local_card_dependencies';
   static const String tableSubtasks = 'local_subtasks';
   static const String tableComments = 'local_comments';
   static const String tableAttachments = 'local_attachments';
@@ -327,6 +328,9 @@ class AppDatabase {
     int oldVersion,
     int newVersion,
   ) async {
+    if (oldVersion < 9) {
+      await _createCardDependenciesTable(db);
+    }
     if (oldVersion < 8) {
       await db.execute('ALTER TABLE $tableBoards ADD COLUMN server_member_previews TEXT');
     }
@@ -565,6 +569,24 @@ class AppDatabase {
     ]) {
       await db.execute(ddl);
     }
+    await _createCardDependenciesTable(db);
     await _createCardBoardGuards(db);
+  }
+
+  static Future<void> _createCardDependenciesTable(Database db) async {
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS $tableCardDependencies (
+        id TEXT PRIMARY KEY,
+        board_id TEXT NOT NULL REFERENCES $tableBoards(id) ON DELETE CASCADE,
+        predecessor_card_id TEXT NOT NULL REFERENCES $tableCards(id) ON DELETE CASCADE,
+        successor_card_id TEXT NOT NULL REFERENCES $tableCards(id) ON DELETE CASCADE,
+        created_by TEXT,
+        created_at TEXT,
+        UNIQUE (predecessor_card_id, successor_card_id)
+      );
+    ''');
+    await db.execute(
+      'CREATE INDEX IF NOT EXISTS idx_local_card_dependencies_board ON $tableCardDependencies(board_id);',
+    );
   }
 }
