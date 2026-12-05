@@ -95,11 +95,16 @@ captureMutationContext(
     final rows = await db.query(AppDatabase.tablePendingMutations);
     for (final row in rows) {
       if (row['entity_id'] == entityId) continue;
-      final relatedCard = PendingMutationModel.decodePayload(
+      final decoded = PendingMutationModel.decodePayload(
         row['payload'] as String,
-      )['card_id'];
+      );
+      final relatedCard = decoded['card_id'];
+      final predCard = decoded['predecessor_card_id'];
+      final succCard = decoded['successor_card_id'];
       if (removedEntities.contains(row['entity_id']) ||
-          removedCards.contains(relatedCard)) {
+          removedCards.contains(relatedCard) ||
+          removedCards.contains(predCard) ||
+          removedCards.contains(succCard)) {
         obsolete.add(row['id'] as String);
       }
     }

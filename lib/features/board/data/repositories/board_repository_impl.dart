@@ -9,9 +9,7 @@ import '../../domain/entities/board_column.dart';
 import '../../domain/entities/board_member.dart';
 import '../../../../core/database/delta_sync.dart';
 import '../../../../core/database/app_database.dart';
-
 import 'package:supabase_flutter/supabase_flutter.dart';
-
 import '../sync/mutation_queue_local_data_source.dart';
 import '../sync/mutation_types.dart';
 import '../../../../core/database/sync_metadata_local_data_source.dart';
@@ -24,6 +22,7 @@ import '../datasources/card_local_data_source.dart';
 import '../models/board_member_model.dart';
 import '../models/board_model.dart';
 import '../models/column_model.dart';
+import 'card_dependency_repository_impl.dart';
 import 'card_repository_impl.dart';
 
 class BoardRepositoryImpl implements BoardRepository {
@@ -301,6 +300,7 @@ class BoardRepositoryImpl implements BoardRepository {
     _memoryColumns.clear();
     _memoryMembers.clear();
     CardRepositoryImpl.clearMemoryCache();
+    CardDependencyRepositoryImpl.clearMemoryCache();
   }
 
   @override

@@ -25,7 +25,10 @@ enum MutationType {
   addLabel,
   removeLabel,
   assignUser,
-  unassignUser;
+  unassignUser,
+
+  addCardDependency,
+  removeCardDependency;
 
   static MutationType fromString(String value) {
     final trimmed = value.trim();
@@ -85,6 +88,10 @@ enum MutationType {
         return MutationType.assignUser;
       case 'unassign_user':
         return MutationType.unassignUser;
+      case 'add_card_dependency':
+        return MutationType.addCardDependency;
+      case 'remove_card_dependency':
+        return MutationType.removeCardDependency;
       default:
         throw ArgumentError('Không nhận diện được loại đột biến: $value');
     }
