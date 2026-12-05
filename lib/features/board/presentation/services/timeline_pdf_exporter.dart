@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
@@ -189,6 +190,78 @@ class TimelinePdfExporter {
     return doc.save();
   }
 
+  static String _stripVietnameseAccents(String input) {
+    const groups = [
+      ('a', 'àáảãạăằắẳẵặâầấẩẫậ'),
+      ('e', 'èéẻẽẹêềếểễệ'),
+      ('i', 'ìíỉĩị'),
+      ('o', 'òóỏõọôồốổỗộơờớởỡợ'),
+      ('u', 'ùúủũụưừứửữự'),
+      ('y', 'ỳýỷỹỵ'),
+      ('d', 'đ'),
+    ];
+    final buffer = StringBuffer();
+    for (final rune in input.toLowerCase().runes) {
+      if (rune >= 0x0300 && rune <= 0x036F) continue;
+      final ch = String.fromCharCode(rune);
+      var mapped = ch;
+      for (final (asciiChar, accentedChars) in groups) {
+        if (accentedChars.contains(ch)) {
+          mapped = asciiChar;
+          break;
+        }
+      }
+      buffer.write(mapped);
+    }
+    return buffer.toString();
+  }
+
+  static String buildFileName(Board board, {DateTime? now}) {
+    final normalized = _stripVietnameseAccents(board.title.trim())
+        .replaceAll(RegExp(r'[^a-z0-9]+'), '-')
+        .replaceAll(RegExp(r'^-+|-+$'), '');
+    final slug = normalized.length > 48
+        ? normalized.substring(0, 48).replaceFirst(RegExp(r'-+$'), '')
+        : normalized;
+    final date = now ?? DateTime.now();
+    final ymd =
+        '${date.year}${date.month.toString().padLeft(2, '0')}${date.day.toString().padLeft(2, '0')}';
+    return slug.isEmpty
+        ? 'kboard-tiendo-$ymd.pdf'
+        : 'kboard-tiendo-$slug-$ymd.pdf';
+  }
+
+  static Future<({Uint8List bytes, String fileName, Uri? savedUri})>
+  exportAndSave({
+    required Board board,
+    required List<BoardColumn> columns,
+    required List<KanbanCard> cards,
+    required List<CardDependency> dependencies,
+    required List<BoardMember> members,
+    String? exportedBy,
+  }) async {
+    final bytes = await buildPdfBytes(
+      board: board,
+      columns: columns,
+      cards: cards,
+      dependencies: dependencies,
+      members: members,
+      exportedBy: exportedBy,
+    );
+    final fileName = buildFileName(board);
+    final savedUri = await FilePicker.saveFile(
+      fileName: fileName,
+      bytes: bytes,
+      mimeType: 'application/pdf',
+      dialogTitle: 'Lưu báo cáo tiến độ PDF',
+    );
+    return (bytes: bytes, fileName: fileName, savedUri: savedUri);
+  }
+
+  static Future<void> shareBytes(Uint8List bytes, String fileName) {
+    return Printing.sharePdf(bytes: bytes, filename: fileName);
+  }
+
   static Future<void> exportAndShare({
     required Board board,
     required List<BoardColumn> columns,
@@ -205,12 +278,6 @@ class TimelinePdfExporter {
       members: members,
       exportedBy: exportedBy,
     );
-    final slug = board.title
-        .trim()
-        .toLowerCase()
-        .replaceAll(RegExp(r'[^a-z0-9]+'), '_')
-        .replaceAll(RegExp(r'^_+|_+$'), '');
-    final name = slug.isEmpty ? 'kboard_tiendo.pdf' : 'kboard_tiendo_$slug.pdf';
-    await Printing.sharePdf(bytes: bytes, filename: name);
+    await shareBytes(bytes, buildFileName(board));
   }
 }

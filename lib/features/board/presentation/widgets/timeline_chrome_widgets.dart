@@ -445,3 +445,146 @@ void showUnscheduledCardsSheet({
     },
   );
 }
+
+String formatTimelineItemDateRange(TimelineItem item) {
+  String fmt(DateTime d) =>
+      '${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}';
+  final start = fmt(item.startDate);
+  final end = fmt(item.endDate);
+  return start == end ? start : '$start–$end';
+}
+
+class EmptyTimelineBody extends StatelessWidget {
+  final bool hasUnscheduled;
+  final int unscheduledCount;
+  final VoidCallback onShowUnscheduled;
+
+  const EmptyTimelineBody({
+    super.key,
+    required this.hasUnscheduled,
+    required this.unscheduledCount,
+    required this.onShowUnscheduled,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              Icons.timeline_outlined,
+              size: 40,
+              color: scheme.onSurfaceVariant,
+            ),
+            const SizedBox(height: 12),
+            Text(
+              hasUnscheduled
+                  ? 'Chưa có công việc nào được đặt ngày bắt đầu hoặc hạn chót.'
+                  : 'Chưa có công việc nào để hiển thị tiến độ.',
+              textAlign: TextAlign.center,
+              style: TextStyle(color: scheme.onSurfaceVariant),
+            ),
+            if (hasUnscheduled) ...[
+              const SizedBox(height: 12),
+              FilledButton(
+                onPressed: onShowUnscheduled,
+                child: Text('Xem $unscheduledCount thẻ chưa đặt ngày'),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class TimelineLeftColumn extends StatelessWidget {
+  final List<TimelineItem> items;
+  final double width;
+  final double rowHeight;
+  final double minHeight;
+  final bool collapsed;
+  final ValueChanged<KanbanCard> onSelectCard;
+
+  const TimelineLeftColumn({
+    super.key,
+    required this.items,
+    required this.width,
+    required this.rowHeight,
+    required this.minHeight,
+    required this.collapsed,
+    required this.onSelectCard,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Container(
+      width: width,
+      constraints: BoxConstraints(minHeight: minHeight),
+      decoration: BoxDecoration(
+        color: scheme.surface,
+        border: Border(right: BorderSide(color: scheme.outlineVariant)),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (var i = 0; i < items.length; i++)
+            InkWell(
+              onTap: () => onSelectCard(items[i].card),
+              child: Container(
+                height: rowHeight,
+                padding: EdgeInsets.symmetric(horizontal: collapsed ? 4 : 10),
+                decoration: BoxDecoration(
+                  border: Border(
+                    bottom: BorderSide(
+                      color: scheme.outlineVariant.withValues(alpha: 0.5),
+                    ),
+                  ),
+                ),
+                alignment: collapsed ? Alignment.center : Alignment.centerLeft,
+                child: collapsed
+                    ? Text(
+                        '${i + 1}',
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.bold,
+                          color: scheme.onSurfaceVariant,
+                        ),
+                      )
+                    : Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            '${items[i].columnTitle} • ${formatTimelineItemDateRange(items[i])}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 10,
+                              color: scheme.onSurfaceVariant,
+                            ),
+                          ),
+                          Text(
+                            items[i].card.title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                              color: scheme.onSurface,
+                            ),
+                          ),
+                        ],
+                      ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}

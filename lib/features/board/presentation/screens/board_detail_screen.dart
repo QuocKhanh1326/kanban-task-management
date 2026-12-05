@@ -316,7 +316,7 @@ class _BoardDetailViewState extends State<_BoardDetailView> {
 
     setState(() => _exportingPdf = true);
     try {
-      await TimelinePdfExporter.exportAndShare(
+      final result = await TimelinePdfExporter.exportAndSave(
         board: widget.board,
         columns: columns,
         cards: cards,
@@ -324,6 +324,29 @@ class _BoardDetailViewState extends State<_BoardDetailView> {
         members: _members,
         exportedBy: exportedBy,
       );
+      if (result.savedUri != null && mounted) {
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            SnackBar(
+              behavior: SnackBarBehavior.floating,
+              margin: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+              duration: const Duration(seconds: 4),
+              content: Text('Đã lưu báo cáo PDF: ${result.fileName}'),
+              action: SnackBarAction(
+                label: 'Chia sẻ',
+                onPressed: () {
+                  unawaited(
+                    TimelinePdfExporter.shareBytes(
+                      result.bytes,
+                      result.fileName,
+                    ),
+                  );
+                },
+              ),
+            ),
+          );
+      }
     } catch (_) {
       if (mounted) {
         showAppSnackBar(
@@ -395,6 +418,7 @@ class _BoardDetailViewState extends State<_BoardDetailView> {
                       BoardViewModeBar(
                         mode: _viewMode,
                         exportingPdf: _exportingPdf,
+                        headerColor: themeColors.headerColor,
                         onModeChanged: (next) {
                           setState(() => _viewMode = next);
                         },

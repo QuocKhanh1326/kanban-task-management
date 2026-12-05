@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -110,13 +111,10 @@ class _KanbanTimelineCanvasState extends State<KanbanTimelineCanvas> {
     } catch (_) {}
   }
 
-  void _scrollToToday(DateTime rangeStart) {
+  void _animateToDayIndex(int dayIndex, {double viewportOffset = 0.35}) {
     if (!_bodyHController.hasClients) return;
-    final now = DateTime.now();
-    final todayDay = DateTime(now.year, now.month, now.day);
-    final todayIndex = todayDay.difference(rangeStart).inDays;
     final viewport = _bodyHController.position.viewportDimension;
-    final target = (todayIndex * _dayWidth - viewport * 0.35).clamp(
+    final target = (dayIndex * _dayWidth - viewport * viewportOffset).clamp(
       0.0,
       _bodyHController.position.maxScrollExtent,
     );
@@ -124,6 +122,29 @@ class _KanbanTimelineCanvasState extends State<KanbanTimelineCanvas> {
       target,
       duration: const Duration(milliseconds: 260),
       curve: Curves.easeOut,
+    );
+  }
+
+  void _scrollToInitialPosition(TimelineLayoutResult layout) {
+    if (layout.items.isEmpty) return;
+    final now = DateTime.now();
+    final todayDay = DateTime(now.year, now.month, now.day);
+    final winStart = todayDay.subtract(const Duration(days: 3));
+    final winEnd = todayDay.add(const Duration(days: 7));
+    final nearToday = layout.items.any(
+      (i) => !i.endDate.isBefore(winStart) && !i.startDate.isAfter(winEnd),
+    );
+    if (nearToday) {
+      _animateToDayIndex(todayDay.difference(layout.rangeStart).inDays);
+      return;
+    }
+    var earliest = layout.items.first.startDate;
+    for (final item in layout.items) {
+      if (item.startDate.isBefore(earliest)) earliest = item.startDate;
+    }
+    _animateToDayIndex(
+      earliest.difference(layout.rangeStart).inDays,
+      viewportOffset: 0.12,
     );
   }
 
@@ -223,7 +244,7 @@ class _KanbanTimelineCanvasState extends State<KanbanTimelineCanvas> {
     if (!_didInitialScroll && layout.items.isNotEmpty) {
       _didInitialScroll = true;
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) _scrollToToday(layout.rangeStart);
+        if (mounted) _scrollToInitialPosition(layout);
       });
     }
 
@@ -244,10 +265,10 @@ class _KanbanTimelineCanvasState extends State<KanbanTimelineCanvas> {
               onScaleChanged: (next) {
                 setState(() => _scale = next);
                 WidgetsBinding.instance.addPostFrameCallback((_) {
-                  if (mounted) _scrollToToday(layout.rangeStart);
+                  if (mounted) _scrollToInitialPosition(layout);
                 });
               },
-              onToday: () => _scrollToToday(layout.rangeStart),
+              onToday: () => _animateToDayIndex(todayIdx),
               onUnscheduledTap: () => showUnscheduledCardsSheet(
                 context: context,
                 unscheduled: layout.unscheduledCards,
@@ -257,7 +278,7 @@ class _KanbanTimelineCanvasState extends State<KanbanTimelineCanvas> {
             ),
             if (layout.items.isEmpty)
               Expanded(
-                child: _EmptyTimelineBody(
+                child: EmptyTimelineBody(
                   hasUnscheduled: layout.unscheduledCards.isNotEmpty,
                   unscheduledCount: layout.unscheduledCards.length,
                   onShowUnscheduled: () => showUnscheduledCardsSheet(
@@ -283,22 +304,39 @@ class _KanbanTimelineCanvasState extends State<KanbanTimelineCanvas> {
                 scale: _scale,
               ),
               Expanded(
-                child: SingleChildScrollView(
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      _buildLeftColumn(context, layout.items, allColumns),
-                      Expanded(
-                        child: _buildGanttGrid(
-                          context,
-                          layout,
-                          totalWidth,
-                          todayIdx,
-                          allColumns,
-                        ),
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    final contentHeight = math.max(
+                      layout.items.length * _rowHeight,
+                      constraints.maxHeight,
+                    );
+                    return SingleChildScrollView(
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          TimelineLeftColumn(
+                            items: layout.items,
+                            width: _leftColumnWidth,
+                            rowHeight: _rowHeight,
+                            minHeight: contentHeight,
+                            collapsed: _leftCollapsed,
+                            onSelectCard: (card) =>
+                                _openCardDetail(card, allColumns),
+                          ),
+                          Expanded(
+                            child: _buildGanttGrid(
+                              context,
+                              layout,
+                              totalWidth,
+                              todayIdx,
+                              allColumns,
+                              contentHeight,
+                            ),
+                          ),
+                        ],
                       ),
-                    ],
-                  ),
+                    );
+                  },
                 ),
               ),
             ],
@@ -309,85 +347,13 @@ class _KanbanTimelineCanvasState extends State<KanbanTimelineCanvas> {
     );
   }
 
-  Widget _buildLeftColumn(
-    BuildContext context,
-    List<TimelineItem> items,
-    List<BoardColumn> allColumns,
-  ) {
-    final scheme = Theme.of(context).colorScheme;
-    return Container(
-      width: _leftColumnWidth,
-      decoration: BoxDecoration(
-        color: scheme.surface,
-        border: Border(right: BorderSide(color: scheme.outlineVariant)),
-      ),
-      child: Column(
-        children: [
-          for (var i = 0; i < items.length; i++)
-            InkWell(
-              onTap: () => _openCardDetail(items[i].card, allColumns),
-              child: Container(
-                height: _rowHeight,
-                padding: EdgeInsets.symmetric(
-                  horizontal: _leftCollapsed ? 4 : 10,
-                ),
-                decoration: BoxDecoration(
-                  border: Border(
-                    bottom: BorderSide(
-                      color: scheme.outlineVariant.withValues(alpha: 0.5),
-                    ),
-                  ),
-                ),
-                alignment: _leftCollapsed
-                    ? Alignment.center
-                    : Alignment.centerLeft,
-                child: _leftCollapsed
-                    ? Text(
-                        '${i + 1}',
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.bold,
-                          color: scheme.onSurfaceVariant,
-                        ),
-                      )
-                    : Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            items[i].columnTitle,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 10,
-                              color: scheme.onSurfaceVariant,
-                            ),
-                          ),
-                          Text(
-                            items[i].card.title,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
-                              color: scheme.onSurface,
-                            ),
-                          ),
-                        ],
-                      ),
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-
   Widget _buildGanttGrid(
     BuildContext context,
     TimelineLayoutResult layout,
     double totalWidth,
     int todayIdx,
     List<BoardColumn> allColumns,
+    double contentHeight,
   ) {
     final scheme = Theme.of(context).colorScheme;
     return SingleChildScrollView(
@@ -395,7 +361,7 @@ class _KanbanTimelineCanvasState extends State<KanbanTimelineCanvas> {
       scrollDirection: Axis.horizontal,
       child: SizedBox(
         width: totalWidth,
-        height: layout.items.length * _rowHeight,
+        height: contentHeight,
         child: Stack(
           children: [
             Row(
@@ -459,6 +425,7 @@ class _KanbanTimelineCanvasState extends State<KanbanTimelineCanvas> {
                 layout.items[i],
                 i,
                 layout.rangeStart,
+                totalWidth,
                 allColumns,
               ),
           ],
@@ -472,8 +439,10 @@ class _KanbanTimelineCanvasState extends State<KanbanTimelineCanvas> {
     TimelineItem item,
     int rowIndex,
     DateTime rangeStart,
+    double totalWidth,
     List<BoardColumn> allColumns,
   ) {
+    final scheme = Theme.of(context).colorScheme;
     final startOffsetDays = item.startDate.difference(rangeStart).inDays;
     final left = startOffsetDays * _dayWidth + 3;
     final barWidth = (item.durationDays * _dayWidth - 6).clamp(
@@ -488,106 +457,105 @@ class _KanbanTimelineCanvasState extends State<KanbanTimelineCanvas> {
     final initials = assignee == null
         ? null
         : extractInitials(assignee.name, fallback: '?');
-
-    return Positioned(
-      left: left,
-      top: rowIndex * _rowHeight + 10,
-      width: barWidth,
-      height: 28,
-      child: Material(
-        color: fill,
+    final extraCount = item.card.assignees.length > 1
+        ? item.card.assignees.length - 1
+        : 0;
+    final assigneeLabel = initials == null
+        ? null
+        : (extraCount > 0 ? '$initials+$extraCount' : initials);
+    final compact = barWidth < 88;
+    final labelMaxW = compact
+        ? math.min(160.0, math.max(0.0, totalWidth - left - barWidth - 10))
+        : 0.0;
+    final pill = Material(
+      color: fill,
+      borderRadius: BorderRadius.circular(6),
+      child: InkWell(
         borderRadius: BorderRadius.circular(6),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(6),
-          onTap: () => _openCardDetail(item.card, allColumns),
+        onTap: () => _openCardDetail(item.card, allColumns),
+        child: SizedBox(
+          width: barWidth,
+          height: 28,
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 6),
             child: Row(
+              mainAxisAlignment: compact && assigneeLabel != null
+                  ? MainAxisAlignment.center
+                  : MainAxisAlignment.start,
               children: [
-                if (initials != null) ...[
-                  Container(
-                    width: 16,
-                    height: 16,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: onFill.withValues(alpha: 0.22),
+                if (assigneeLabel != null) ...[
+                  Flexible(
+                    flex: compact ? 1 : 0,
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        assigneeLabel,
+                        style: TextStyle(
+                          fontSize: 10,
+                          fontWeight: FontWeight.w800,
+                          color: onFill,
+                        ),
+                      ),
                     ),
+                  ),
+                  if (!compact)
+                    Container(
+                      width: 1,
+                      height: 10,
+                      margin: const EdgeInsets.symmetric(horizontal: 5),
+                      color: onFill.withValues(alpha: 0.35),
+                    ),
+                ],
+                if (!compact)
+                  Expanded(
                     child: Text(
-                      initials,
+                      item.card.title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        fontSize: 9,
-                        fontWeight: FontWeight.bold,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
                         color: onFill,
                       ),
                     ),
                   ),
-                  const SizedBox(width: 4),
-                ],
-                Expanded(
-                  child: Text(
-                    item.card.title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w600,
-                      color: onFill,
-                    ),
-                  ),
-                ),
               ],
             ),
           ),
         ),
       ),
     );
-  }
-}
-
-class _EmptyTimelineBody extends StatelessWidget {
-  final bool hasUnscheduled;
-  final int unscheduledCount;
-  final VoidCallback onShowUnscheduled;
-
-  const _EmptyTimelineBody({
-    required this.hasUnscheduled,
-    required this.unscheduledCount,
-    required this.onShowUnscheduled,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              Icons.timeline_outlined,
-              size: 40,
-              color: scheme.onSurfaceVariant,
-            ),
-            const SizedBox(height: 12),
-            Text(
-              hasUnscheduled
-                  ? 'Chưa có công việc nào được đặt ngày bắt đầu hoặc hạn chót.'
-                  : 'Chưa có công việc nào để hiển thị tiến độ.',
-              textAlign: TextAlign.center,
-              style: TextStyle(color: scheme.onSurfaceVariant),
-            ),
-            if (hasUnscheduled) ...[
-              const SizedBox(height: 12),
-              FilledButton(
-                onPressed: onShowUnscheduled,
-                child: Text('Xem $unscheduledCount thẻ chưa đặt ngày'),
-              ),
-            ],
-          ],
-        ),
-      ),
+    return Positioned(
+      left: left,
+      top: rowIndex * _rowHeight + 10,
+      width: compact && labelMaxW >= 28 ? null : barWidth,
+      height: 28,
+      child: compact && labelMaxW >= 28
+          ? Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                pill,
+                const SizedBox(width: 6),
+                InkWell(
+                  borderRadius: BorderRadius.circular(4),
+                  onTap: () => _openCardDetail(item.card, allColumns),
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(maxWidth: labelMaxW),
+                    child: Text(
+                      item.card.title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                        color: scheme.onSurface,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            )
+          : pill,
     );
   }
 }

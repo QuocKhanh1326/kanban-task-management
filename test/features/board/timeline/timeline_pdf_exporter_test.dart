@@ -91,4 +91,16 @@ void main() {
     expect(bytes, isNotEmpty);
     expect(ascii.decode(bytes.sublist(0, 5)), '%PDF-');
   });
+
+  test('TimelinePdfExporter.buildFileName chuyển đúng tiêu đề tiếng Việt có dấu', () {
+    const board = Board(
+      id: 'b3',
+      title: 'Phát triển App KBoard v2.0',
+      ownerId: 'u1',
+    );
+    expect(
+      TimelinePdfExporter.buildFileName(board, now: DateTime(2026, 12, 5)),
+      'kboard-tiendo-phat-trien-app-kboard-v2-0-20261205.pdf',
+    );
+  });
 }
