@@ -22,13 +22,6 @@ jobs:
           cache-dependency-path: |
             android/**/*.gradle*
             android/gradle/wrapper/gradle-wrapper.properties
-      - uses: actions/cache@v4
-        with:
-          path: |
-            /usr/local/lib/android/sdk/ndk
-            /usr/local/lib/android/sdk/cmake
-          key: android-ndk-cmake-${{ hashFiles('android/app/build.gradle.kts', 'pubspec.lock') }}
-          restore-keys: android-ndk-cmake-
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: '3.47.7'
