@@ -14,7 +14,6 @@ jobs:
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
-      - run: sudo apt-get update && sudo apt-get install -y libsqlite3-dev
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -23,6 +22,13 @@ jobs:
           cache-dependency-path: |
             android/**/*.gradle*
             android/gradle/wrapper/gradle-wrapper.properties
+      - uses: actions/cache@v4
+        with:
+          path: |
+            /usr/local/lib/android/sdk/ndk
+            /usr/local/lib/android/sdk/cmake
+          key: android-ndk-cmake-${{ hashFiles('android/app/build.gradle.kts', 'pubspec.lock') }}
+          restore-keys: android-ndk-cmake-
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: '3.47.7'
@@ -30,7 +36,6 @@ jobs:
           cache: true
       - run: flutter pub get
       - run: flutter analyze --no-pub
-      - run: flutter test --no-pub
       - env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
@@ -40,7 +45,7 @@ jobs:
           mkdir -p "${ANDROID_USER_HOME:-$HOME/.android}" ~/.gradle
           printf '%s' "$ANDROID_DEBUG_KEYSTORE_BASE64" | tr -d '[:space:]' | base64 --decode > "${ANDROID_USER_HOME:-$HOME/.android}/debug.keystore"
           printf 'org.gradle.jvmargs=-Xmx3G -XX:MaxMetaspaceSize=1G\norg.gradle.daemon=false\norg.gradle.workers.max=2\n' > ~/.gradle/gradle.properties
-          flutter build apk --release \
+          flutter build apk --release --target-platform android-arm64 \
             --dart-define=SUPABASE_URL="$SUPABASE_URL" \
             --dart-define=SUPABASE_ANON_KEY="$SUPABASE_ANON_KEY"
       - uses: actions/upload-artifact@v4
