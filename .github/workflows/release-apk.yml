@@ -42,12 +42,15 @@ jobs:
           ANDROID_DEBUG_KEYSTORE_BASE64: ${{ secrets.ANDROID_DEBUG_KEYSTORE_BASE64 }}
         run: |
           test -n "$SUPABASE_URL" && test -n "$SUPABASE_ANON_KEY" && test -n "$ANDROID_DEBUG_KEYSTORE_BASE64"
-          mkdir -p "${ANDROID_USER_HOME:-$HOME/.android}" ~/.gradle
-          printf '%s' "$ANDROID_DEBUG_KEYSTORE_BASE64" | tr -d '[:space:]' | base64 --decode > "${ANDROID_USER_HOME:-$HOME/.android}/debug.keystore"
+          mkdir -p ~/.gradle
+          printf '%s' "$ANDROID_DEBUG_KEYSTORE_BASE64" | tr -d '[:space:]' | base64 --decode > android/ci-debug.keystore
           printf 'org.gradle.jvmargs=-Xmx3G -XX:MaxMetaspaceSize=1G\norg.gradle.daemon=false\norg.gradle.workers.max=2\n' > ~/.gradle/gradle.properties
           flutter build apk --release --target-platform android-arm64 \
             --dart-define=SUPABASE_URL="$SUPABASE_URL" \
             --dart-define=SUPABASE_ANON_KEY="$SUPABASE_ANON_KEY"
+          rm -f android/ci-debug.keystore
+          APKSIGNER=$(find "${ANDROID_HOME:-/usr/local/lib/android/sdk}/build-tools" -name apksigner | sort -V | tail -n 1)
+          "$APKSIGNER" verify --print-certs build/app/outputs/flutter-apk/app-release.apk | grep -qi "2caf40568bdfde28fbeb734ba76cc954a232495183afc9f63bb4a2bf4be2f4ed"
       - uses: actions/upload-artifact@v4
         with:
           name: kboard-release-apk
