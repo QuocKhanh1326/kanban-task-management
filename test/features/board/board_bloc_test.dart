@@ -96,10 +96,7 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUpAll(() async {
     // Phông Ahem của bộ kiểm thử có chiều rộng khác phông thiết bị.
-    final artifacts = File(Platform.resolvedExecutable).parent.parent.parent;
-    final bytes = await File(
-      '${artifacts.path}/material_fonts/roboto-regular.ttf',
-    ).readAsBytes();
+    final bytes = await File('assets/fonts/Inter-Regular.ttf').readAsBytes();
     for (final family in ['Roboto', 'Inter']) {
       await (FontLoader(
         family,

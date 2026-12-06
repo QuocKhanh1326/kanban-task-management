@@ -46,10 +46,7 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUpAll(() async {
     // Dùng cùng phông thiết bị như các ca Dashboard hiện có.
-    final artifacts = File(Platform.resolvedExecutable).parent.parent.parent;
-    final bytes = await File(
-      '${artifacts.path}/material_fonts/roboto-regular.ttf',
-    ).readAsBytes();
+    final bytes = await File('assets/fonts/Inter-Regular.ttf').readAsBytes();
     for (final family in ['Roboto', 'Inter']) {
       await (FontLoader(
         family,
